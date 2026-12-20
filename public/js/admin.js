@@ -213,6 +213,12 @@ async function loadMyInvitations() {
     renderInvitationList()
     populateInvitationSelects()
     loadGalleryForSelected()
+
+    // Aktifkan auto-save form buat undangan (sekali saja)
+    if (!loadMyInvitations._persistInit) {
+      persistForm('createInvitationForm');
+      loadMyInvitations._persistInit = true;
+    }
   } catch {}
 }
 
@@ -285,6 +291,7 @@ createInvitationForm.addEventListener('submit', async (e) => {
     const data = await res.json()
     if (res.ok) {
       createInvitationForm.reset()
+      clearPersistedForm('createInvitationForm')
       loadMyInvitations()
       alert('Undangan berhasil dibuat! Slug: ' + data.slug)
     } else {
@@ -349,6 +356,9 @@ function fillEditForm(inv) {
   } else {
     musicEl.classList.add('hidden');
   }
+
+  // Aktifkan auto-save untuk form edit, per invitation ID
+  persistForm('editInvitationForm', inv.id);
 }
 
 uploadBulkGuestBtn.addEventListener('click', async () => {
@@ -451,6 +461,7 @@ editInvitationForm.addEventListener('submit', async (e) => {
       body: JSON.stringify(payload)
     })
     if (res.ok) {
+      clearPersistedForm('editInvitationForm', id)
       loadMyInvitations()
       alert('Undangan diperbarui')
     } else {
