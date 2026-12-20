@@ -15,7 +15,7 @@ function getSlugFromUrl() {
 // Tampilkan navbar langsung: untuk halaman demo ATAU jika sudah pernah dibuka sebelumnya
 function maybeShowNavDirectly(slug) {
     const isDemo = slug === 'demo-simple' || slug === 'demo-luxury';
-    const alreadyOpened = sessionStorage.getItem('inv_opened_' + slug) === '1';
+    const alreadyOpened = localStorage.getItem('inv_opened_' + slug) === '1';
 
     if (isDemo || alreadyOpened) {
         const cover = document.getElementById('cover');
@@ -211,7 +211,7 @@ function openInvitation() {
     const musicBtn = document.getElementById('musicBtn');
 
     // Simpan state agar refresh tidak kembali ke cover
-    sessionStorage.setItem('inv_opened_' + slug, '1');
+    localStorage.setItem('inv_opened_' + slug, '1');
 
     // Slide up cover
     cover.style.transform = 'translateY(-100%)';
