@@ -5,15 +5,16 @@ const GOOGLE_CLIENT_ID     = process.env.GOOGLE_CLIENT_ID;
 const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
 
 function getBaseUrl(req) {
-  // Pakai APP_URL jika diset (production), fallback ke request origin
-  if (process.env.APP_URL) return process.env.APP_URL;
+  // Di Vercel, x-forwarded-proto dan host selalu akurat
   const proto = req.headers['x-forwarded-proto'] || req.protocol;
-  return `${proto}://${req.get('host')}`;
+  const host  = req.headers['x-forwarded-host']  || req.get('host');
+  return `${proto}://${host}`;
 }
 
 // STEP 1 — Redirect user ke halaman login Google
 const googleRedirect = (req, res) => {
   const redirectUri = `${getBaseUrl(req)}/api/auth/google/callback`;
+  console.log('[Google OAuth] redirectUri:', redirectUri);
 
   const params = new URLSearchParams({
     client_id:     GOOGLE_CLIENT_ID,
