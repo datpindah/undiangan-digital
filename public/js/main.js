@@ -21,8 +21,7 @@ function maybeShowNavDirectly() {
 function showBottomNav() {
     const nav = document.getElementById('bottom-nav');
     if (nav) {
-        nav.style.opacity = '1';
-        nav.style.pointerEvents = 'auto';
+        nav.style.display = 'flex';
     }
 }
 
