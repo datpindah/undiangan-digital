@@ -66,9 +66,13 @@ function showToolTab(tab) {
 
 // ─── PANEL STATES ────────────────────────────
 function showState(state) {
-    document.getElementById('emptyState').classList.toggle('hidden',  state !== 'empty')
-    document.getElementById('createPanel').classList.toggle('hidden', state !== 'create')
-    document.getElementById('editorPanel').classList.toggle('hidden', state !== 'editor')
+    const empty  = document.getElementById('emptyState')
+    const create = document.getElementById('createPanel')
+    const editor = document.getElementById('editorPanel')
+
+    empty.style.display  = state === 'empty'  ? 'flex' : 'none'
+    create.style.display = state === 'create' ? 'flex' : 'none'
+    editor.style.display = state === 'editor' ? 'flex' : 'none'
 }
 
 // ─── TOKEN ───────────────────────────────────
@@ -186,6 +190,8 @@ async function loadMyInvitations() {
         if (currentInv) {
             const updated = myInvitations.find(i => i.id === currentInv.id)
             if (updated) { currentInv = updated; refreshEditor() }
+        } else {
+            showState('empty')
         }
     } catch {}
 }
