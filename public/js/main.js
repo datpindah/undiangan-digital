@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const slug = getSlugFromUrl();
     fetchInvitationData(slug);
     setupEventListeners();
-    maybeShowNavDirectly();
+    maybeShowNavDirectly(slug);
 });
 
 // 1. Get Slug from URL
@@ -12,10 +12,16 @@ function getSlugFromUrl() {
     return path || 'romeo-juliet'; // Default for demo if root
 }
 
-// Jika halaman demo (tidak ada cover), langsung tampilkan navbar
-function maybeShowNavDirectly() {
-    const cover = document.getElementById('cover');
-    if (!cover) showBottomNav();
+// Halaman demo langsung tampilkan navbar tanpa harus klik "Buka Undangan"
+function maybeShowNavDirectly(slug) {
+    if (slug === 'demo-simple' || slug === 'demo-luxury') {
+        // Langsung buka undangan tanpa animasi untuk halaman demo
+        const cover = document.getElementById('cover');
+        const main = document.getElementById('main-content');
+        if (cover) cover.style.display = 'none';
+        if (main) main.classList.remove('opacity-0');
+        showBottomNav();
+    }
 }
 
 function showBottomNav() {

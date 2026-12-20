@@ -13,6 +13,20 @@
     <link rel="stylesheet" href="/css/tailwind.css">
 
     <style>
+        /*
+         * Override warna primary untuk tema Luxury → Emerald (bukan biru global dari tailwind.config.js)
+         * Semua kelas Tailwind yang menggunakan var(--tw-bg-opacity) dengan warna primary
+         * di-override lewat CSS utility khusus luxury.
+         */
+        .bg-primary      { background-color: #064e3b !important; }
+        .bg-primary\/40  { background-color: rgba(6,78,59,0.40) !important; }
+        .bg-primary\/10  { background-color: rgba(6,78,59,0.10) !important; }
+        .text-primary    { color: #064e3b !important; }
+        .border-primary  { border-color: #064e3b !important; }
+        .hover\:bg-primary:hover { background-color: #064e3b !important; }
+        .focus\:border-primary:focus { border-color: #064e3b !important; }
+        .focus\:ring-primary:focus   { --tw-ring-color: #064e3b !important; }
+
         .leaf-shape-1 {
             border-radius: 0 80px 0 80px;
         }

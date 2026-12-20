@@ -7,10 +7,11 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        primary: '#4A6FA5',
-        accent:  '#6B8EB5',
-        soft:    '#B8C9E0',
-        gold:    '#d4af37',
+        primary:   '#4A6FA5',
+        accent:    '#6B8EB5',
+        soft:      '#B8C9E0',
+        gold:      '#d4af37',
+        secondary: '#0a3728',
       },
       fontFamily: {
         script: ['"Great Vibes"', 'cursive'],
