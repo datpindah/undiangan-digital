@@ -91,6 +91,7 @@ function clearToken() {
     token = null; currentInv = null
     localStorage.removeItem('token')
     localStorage.removeItem('userName')
+    localStorage.removeItem('lastInvId')
     document.getElementById('loginSection').classList.remove('hidden')
     document.getElementById('dashboard').classList.add('hidden')
 }
@@ -194,10 +195,24 @@ async function loadMyInvitations() {
     try {
         const res = await fetch('/api/invitations/my', { headers: { Authorization: `Bearer ${token}` } })
         myInvitations = await res.json()
+
+        // Restore undangan terakhir yang dipilih dari localStorage
+        if (!currentInv) {
+            const lastId = localStorage.getItem('lastInvId')
+            if (lastId) currentInv = myInvitations.find(i => i.id == lastId) || null
+        }
+
         renderSidebar()
+
         if (currentInv) {
             const updated = myInvitations.find(i => i.id === currentInv.id)
-            if (updated) { currentInv = updated; refreshEditor() }
+            if (updated) {
+                currentInv = updated
+                refreshEditor()
+                showState('editor')
+            } else {
+                showState('empty')
+            }
         } else {
             showState('empty')
         }
@@ -233,11 +248,11 @@ function renderSidebar() {
 
 // ─── SELECT INVITATION ───────────────────────
 function selectInvitation(inv) {
-    // inv bisa object atau string (dari onclick di HTML)
     if (typeof inv === 'string') {
         try { inv = JSON.parse(inv) } catch { return }
     }
     currentInv = inv
+    localStorage.setItem('lastInvId', inv.id)
     renderSidebar()
     refreshEditor()
     showState('editor')
@@ -295,13 +310,36 @@ const TEXT_FIELDS = [
 function renderTextFields(inv) {
     const container = document.getElementById('textFieldsList')
     if (!container) return
-    container.innerHTML = TEXT_FIELDS.map(f => `
+
+    // Cek apakah ada draft yang belum disimpan
+    const draft = JSON.parse(localStorage.getItem('invDraft_' + inv.id) || '{}')
+
+    container.innerHTML = TEXT_FIELDS.map(f => {
+        const savedVal = draft[f.key] !== undefined ? draft[f.key] : (inv[f.key] || '')
+        return `
         <div class="space-y-0.5">
             <label class="block text-xs text-gray-400">${f.label}</label>
             <input type="${f.type || 'text'}" data-key="${f.key}"
-                value="${(inv[f.key] || '').toString().replace(/"/g,'&quot;')}"
+                value="${savedVal.toString().replace(/"/g,'&quot;')}"
                 class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-primary outline-none bg-white">
-        </div>`).join('')
+        </div>`
+    }).join('')
+
+    // Auto-save draft ke localStorage saat user mengetik
+    container.querySelectorAll('[data-key]').forEach(el => {
+        el.addEventListener('input', () => {
+            const current = JSON.parse(localStorage.getItem('invDraft_' + inv.id) || '{}')
+            current[el.dataset.key] = el.value
+            localStorage.setItem('invDraft_' + inv.id, JSON.stringify(current))
+        })
+    })
+
+    // Tampilkan indikator jika ada draft
+    const hasDraft = Object.keys(draft).length > 0
+    const saveBtn = document.getElementById('saveInfoBtn')
+    if (saveBtn && hasDraft) {
+        saveBtn.innerHTML = '💾 Simpan Semua (ada perubahan belum tersimpan)'
+    }
 }
 
 document.getElementById('saveInfoBtn')?.addEventListener('click', async () => {
@@ -319,6 +357,8 @@ document.getElementById('saveInfoBtn')?.addEventListener('click', async () => {
         })
         if (res.ok) {
             showToast('Tersimpan ✓', 'success')
+            // Hapus draft setelah tersimpan
+            localStorage.removeItem('invDraft_' + currentInv.id)
             await loadMyInvitations()
             reloadPreview()
         } else showToast('Gagal menyimpan', 'error')

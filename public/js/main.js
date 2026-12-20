@@ -141,6 +141,9 @@ function populateUI(data) {
 
     setImg('groom-img', data.groom_image);
     setImg('bride-img', data.bride_image);
+    // Luxury cover photos (id berbeda)
+    setImg('groom-img-cover', data.groom_image);
+    setImg('bride-img-cover', data.bride_image);
 
     // Nama tamu dari query ?to=
     const guestName = new URLSearchParams(window.location.search).get('to');
