@@ -99,8 +99,34 @@ function clearToken() {
 }
 
 function init() {
-  const saved = localStorage.getItem('token')
-  if (saved) setToken(saved)
+  // Cek token dari Google OAuth redirect (?google_token=xxx&user_name=xxx)
+  const urlParams = new URLSearchParams(window.location.search);
+  const googleToken = urlParams.get('google_token');
+  const googleUserName = urlParams.get('user_name');
+  const authError = urlParams.get('error');
+
+  if (googleToken) {
+    // Bersihkan URL dari token
+    window.history.replaceState({}, document.title, '/admin');
+    setToken(googleToken, decodeURIComponent(googleUserName || ''));
+    return;
+  }
+
+  if (authError) {
+    window.history.replaceState({}, document.title, '/admin');
+    const messages = {
+      google_denied:       'Login Google dibatalkan.',
+      google_token_failed: 'Gagal verifikasi Google. Coba lagi.',
+      google_no_email:     'Akun Google tidak memiliki email.',
+      google_failed:       'Login Google gagal. Coba lagi.',
+    };
+    showAlert(messages[authError] || 'Terjadi kesalahan.');
+    return;
+  }
+
+  // Cek token yang tersimpan di localStorage
+  const saved = localStorage.getItem('token');
+  if (saved) setToken(saved);
 }
 
 loginBtn.addEventListener('click', async () => {
