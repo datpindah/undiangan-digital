@@ -24,6 +24,26 @@ app.use(express.static(path.join(__dirname, '../public'), {
   etag: true,
 }));
 
+// Inisialisasi DB — pastikan tabel ada sebelum request pertama
+let dbReady = false;
+const ensureDb = async () => {
+  if (dbReady) return;
+  await initDb();
+  await seedAdmin();
+  dbReady = true;
+};
+
+// Middleware — jalankan initDb sebelum request pertama
+app.use(async (req, res, next) => {
+  try {
+    await ensureDb();
+    next();
+  } catch (err) {
+    console.error('DB init failed:', err);
+    res.status(500).json({ message: 'Database initialization failed' });
+  }
+});
+
 // Routes
 app.use('/api/auth',        authRoutes);
 app.use('/api/invitations', invitationRoutes);
@@ -88,15 +108,13 @@ app.get('/:slug', async (req, res) => {
   }
 });
 
-// Start server (untuk local dev)
-const start = async () => {
-  await initDb();
-  await seedAdmin();
-  app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}`);
+// Start server hanya saat local dev
+if (!process.env.VERCEL) {
+  ensureDb().then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
+    });
   });
-};
-
-start();
+}
 
 module.exports = app;
