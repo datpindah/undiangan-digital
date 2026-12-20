@@ -1,5 +1,6 @@
 {
   "version": 2,
+  "buildCommand": "npm run build:css",
   "builds": [
     {
       "src": "src/app.js",
@@ -7,6 +8,20 @@
     }
   ],
   "routes": [
+    {
+      "src": "/css/(.*)",
+      "dest": "/src/app.js",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      }
+    },
+    {
+      "src": "/js/(.*)",
+      "dest": "/src/app.js",
+      "headers": {
+        "Cache-Control": "public, max-age=86400"
+      }
+    },
     {
       "src": "/(.*)",
       "dest": "src/app.js"

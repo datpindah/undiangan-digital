@@ -5,39 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Undiangan Digital — Undangan Pernikahan Online</title>
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            script: ['"Great Vibes"', 'cursive'],
-            serif:  ['"Cormorant Garamond"', 'serif'],
-            sans:   ['"Montserrat"', 'sans-serif'],
-          },
-          animation: {
-            'fade-up':   'fadeUp 0.8s ease-out forwards',
-            'fade-in':   'fadeIn 1s ease-out forwards',
-          },
-          keyframes: {
-            fadeUp: {
-              '0%':   { opacity: '0', transform: 'translateY(30px)' },
-              '100%': { opacity: '1', transform: 'translateY(0)' },
-            },
-            fadeIn: {
-              '0%':   { opacity: '0' },
-              '100%': { opacity: '1' },
-            },
-          },
-        }
-      }
-    }
-  </script>
-
+  <link rel="stylesheet" href="/css/tailwind.css">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
-
   <style>
     .delay-100 { animation-delay: 0.1s; opacity: 0; }
     .delay-200 { animation-delay: 0.2s; opacity: 0; }
