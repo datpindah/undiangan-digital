@@ -111,7 +111,15 @@ function populateUI(data) {
 
     const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
     const setQ = (q, val) => { const el = document.querySelector(q); if (el) el.textContent = val; };
-    const setImg = (id, src) => { const el = document.getElementById(id); if (el && src) el.src = src; };
+    const setImg = (id, src) => {
+        const el = document.getElementById(id);
+        if (el && src) {
+            el.src = src;
+            el.classList.remove('hidden');
+            const placeholder = document.getElementById(id + '-placeholder');
+            if (placeholder) placeholder.style.display = 'none';
+        }
+    };
     const setHref = (id, href) => { const el = document.getElementById(id); if (el && href) el.href = href; };
 
     const coupleNames  = `${data.groom_name} & ${data.bride_name}`;
