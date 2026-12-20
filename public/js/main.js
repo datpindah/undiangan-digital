@@ -8,18 +8,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // 1. Get Slug from URL
 function getSlugFromUrl() {
-    const path = window.location.pathname.substring(1); // remove leading slash
-    return path || 'romeo-juliet'; // Default for demo if root
+    const path = window.location.pathname.substring(1);
+    return path || 'romeo-juliet';
 }
 
-// Halaman demo langsung tampilkan navbar tanpa harus klik "Buka Undangan"
+// Tampilkan navbar langsung: untuk halaman demo ATAU jika sudah pernah dibuka sebelumnya
 function maybeShowNavDirectly(slug) {
-    if (slug === 'demo-simple' || slug === 'demo-luxury') {
-        // Langsung buka undangan tanpa animasi untuk halaman demo
+    const isDemo = slug === 'demo-simple' || slug === 'demo-luxury';
+    const alreadyOpened = sessionStorage.getItem('inv_opened_' + slug) === '1';
+
+    if (isDemo || alreadyOpened) {
         const cover = document.getElementById('cover');
-        const main = document.getElementById('main-content');
+        const main  = document.getElementById('main-content');
         if (cover) cover.style.display = 'none';
-        if (main) main.classList.remove('opacity-0');
+        if (main)  main.classList.remove('opacity-0');
         showBottomNav();
     }
 }
@@ -201,12 +203,16 @@ function populateUI(data) {
 
 // 4. Open Invitation Animation
 function openInvitation() {
+    const slug = getSlugFromUrl();
     const cover = document.getElementById('cover');
     const main = document.getElementById('main-content');
     const audio = document.getElementById('bg-music');
     const audioControl = document.getElementById('audio-control');
     const musicBtn = document.getElementById('musicBtn');
-    
+
+    // Simpan state agar refresh tidak kembali ke cover
+    sessionStorage.setItem('inv_opened_' + slug, '1');
+
     // Slide up cover
     cover.style.transform = 'translateY(-100%)';
     
