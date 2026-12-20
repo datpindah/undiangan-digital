@@ -270,18 +270,25 @@ function formToObject(form) {
 createInvitationForm.addEventListener('submit', async (e) => {
   e.preventDefault()
   const payload = formToObject(createInvitationForm)
+
+  // Validasi sisi client
+  if (!payload.groom_name || !payload.bride_name || !payload.wedding_date) {
+    return alert('Nama pria, nama wanita, dan tanggal wajib diisi.')
+  }
+
   try {
     const res = await fetch('/api/invitations', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify(payload)
     })
+    const data = await res.json()
     if (res.ok) {
       createInvitationForm.reset()
       loadMyInvitations()
-      alert('Undangan dibuat')
+      alert('Undangan berhasil dibuat! Slug: ' + data.slug)
     } else {
-      alert('Gagal membuat undangan')
+      alert(data.message || 'Gagal membuat undangan')
     }
   } catch {
     alert('Koneksi bermasalah')

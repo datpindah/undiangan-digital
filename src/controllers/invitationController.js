@@ -7,8 +7,32 @@ const createInvitation = async (req, res) => {
     venue_name, venue_address, primary_color, slug, template
   } = req.body;
 
+  // Validasi field wajib
+  if (!groom_name || !bride_name || !wedding_date) {
+    return res.status(400).json({ 
+      message: 'Nama pria, nama wanita, dan tanggal wajib diisi.' 
+    });
+  }
+
   const user_id = req.user.id;
-  const finalSlug = slug || `${groom_name}-${bride_name}-${Date.now()}`.toLowerCase().replace(/\s+/g, '-');
+
+  // Normalize slug — hapus karakter selain huruf, angka, dan strip
+  const rawSlug = slug || `${groom_name}-${bride_name}-${Date.now()}`;
+  const finalSlug = rawSlug.toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^a-z0-9\-]/g, '')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '');
+
+  // Normalize tanggal — terima DD/MM/YYYY atau YYYY-MM-DD
+  let normalizedDate = wedding_date;
+  if (/^\d{2}\/\d{2}\/\d{4}$/.test(wedding_date)) {
+    const [d, m, y] = wedding_date.split('/');
+    normalizedDate = `${y}-${m}-${d}`;
+  } else if (/^\d{2}-\d{2}-\d{4}$/.test(wedding_date)) {
+    const [d, m, y] = wedding_date.split('-');
+    normalizedDate = `${y}-${m}-${d}`;
+  }
 
   try {
     const safeAkadTime    = akad_time    || '08:00 WIB';
@@ -24,7 +48,7 @@ const createInvitation = async (req, res) => {
          resepsi_time, venue_name, venue_address, primary_color, template)
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
        RETURNING id, slug`,
-      [user_id, finalSlug, groom_name, bride_name, wedding_date, safeAkadTime,
+      [user_id, finalSlug, groom_name, bride_name, normalizedDate, safeAkadTime,
        safeResepsiTime, safeVenueName, safeVenueAddress, safePrimaryColor, safeTemplate]
     );
 
