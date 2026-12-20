@@ -3,7 +3,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const slug = getSlugFromUrl();
     fetchInvitationData(slug);
     setupEventListeners();
-    maybeShowNavDirectly(slug);
 });
 
 // 1. Get Slug from URL
@@ -12,25 +11,21 @@ function getSlugFromUrl() {
     return path || 'romeo-juliet';
 }
 
-// Tampilkan navbar langsung: untuk halaman demo ATAU jika sudah pernah dibuka sebelumnya
-function maybeShowNavDirectly(slug) {
-    const isDemo = slug === 'demo-simple' || slug === 'demo-luxury';
-    const alreadyOpened = localStorage.getItem('inv_opened_' + slug) === '1';
-
-    if (isDemo || alreadyOpened) {
-        const cover = document.getElementById('cover');
-        const main  = document.getElementById('main-content');
-        if (cover) cover.style.display = 'none';
-        if (main)  main.classList.remove('opacity-0');
-        showBottomNav();
-    }
+function isAlreadyOpened(slug) {
+    return localStorage.getItem('inv_opened_' + slug) === '1';
 }
 
 function showBottomNav() {
     const nav = document.getElementById('bottom-nav');
-    if (nav) {
-        nav.style.display = 'flex';
-    }
+    if (nav) nav.style.display = 'flex';
+}
+
+function skipCover() {
+    const cover = document.getElementById('cover');
+    const main  = document.getElementById('main-content');
+    if (cover) cover.style.display = 'none';
+    if (main)  main.classList.remove('opacity-0');
+    showBottomNav();
 }
 
 // Data dummy untuk halaman demo
@@ -199,6 +194,13 @@ function populateUI(data) {
 
     // Store invitation ID for RSVP
     document.getElementById('rsvp-form').dataset.invitationId = data.id;
+
+    // Jika demo atau sudah pernah dibuka → langsung skip cover setelah data siap
+    const slug = getSlugFromUrl();
+    const isDemo = slug === 'demo-simple' || slug === 'demo-luxury';
+    if (isDemo || isAlreadyOpened(slug)) {
+        skipCover();
+    }
 }
 
 // 4. Open Invitation Animation
