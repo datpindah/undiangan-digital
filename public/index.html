@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Undiangan Digital — Undangan Pernikahan Online</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            script: ['"Great Vibes"', 'cursive'],
+            serif:  ['"Cormorant Garamond"', 'serif'],
+            sans:   ['"Montserrat"', 'sans-serif'],
+          },
+          animation: {
+            'fade-up':   'fadeUp 0.8s ease-out forwards',
+            'fade-in':   'fadeIn 1s ease-out forwards',
+          },
+          keyframes: {
+            fadeUp: {
+              '0%':   { opacity: '0', transform: 'translateY(30px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            fadeIn: {
+              '0%':   { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+          },
+        }
+      }
+    }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    .delay-100 { animation-delay: 0.1s; opacity: 0; }
+    .delay-200 { animation-delay: 0.2s; opacity: 0; }
+    .delay-300 { animation-delay: 0.3s; opacity: 0; }
+    .delay-500 { animation-delay: 0.5s; opacity: 0; }
+    .delay-700 { animation-delay: 0.7s; opacity: 0; }
+
+    .card-hover {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    }
+
+    /* Preview iframe container */
+    .preview-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 177%; /* 9:16 ratio untuk mobile feel */
+      overflow: hidden;
+      border-radius: 1rem 1rem 0 0;
+    }
+    .preview-wrap iframe {
+      position: absolute;
+      top: 0; left: 0;
+      width: 400%;
+      height: 400%;
+      transform: scale(0.25);
+      transform-origin: top left;
+      pointer-events: none;
+      border: none;
+    }
+
+    .template-badge {
+      position: absolute;
+      top: 12px; right: 12px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+
+<body class="font-sans bg-white text-gray-800 antialiased">
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-sm border-b border-gray-100">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="/" class="font-script text-2xl text-gray-700">Undiangan</a>
+      <div class="flex items-center gap-4">
+        <a href="#templates" class="text-sm text-gray-500 hover:text-gray-800 transition hidden sm:block">Template</a>
+        <a href="#fitur" class="text-sm text-gray-500 hover:text-gray-800 transition hidden sm:block">Fitur</a>
+        <a href="/admin" class="bg-gray-900 text-white text-sm px-4 py-2 rounded-full hover:bg-gray-700 transition">
+          Masuk / Daftar
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="min-h-screen flex flex-col items-center justify-center text-center px-6 pt-20 bg-gradient-to-b from-gray-50 to-white">
+    <p class="animate-fade-up delay-100 text-xs tracking-[0.3em] uppercase text-gray-400 font-sans mb-4">
+      Undangan Pernikahan Digital
+    </p>
+    <h1 class="animate-fade-up delay-200 font-script text-6xl sm:text-8xl text-gray-700 leading-tight mb-6">
+      Bagikan Momen<br/>Terindahmu
+    </h1>
+    <p class="animate-fade-up delay-300 font-serif text-lg sm:text-xl text-gray-500 max-w-xl mb-10 leading-relaxed">
+      Buat undangan pernikahan digital yang elegan, mudah dibagikan, dan tak terlupakan — dalam hitungan menit.
+    </p>
+    <div class="animate-fade-up delay-500 flex flex-col sm:flex-row gap-3">
+      <a href="/admin" class="bg-gray-900 text-white px-8 py-3 rounded-full font-sans text-sm font-medium hover:bg-gray-700 transition">
+        Buat Undangan Sekarang
+      </a>
+      <a href="#templates" class="border border-gray-300 text-gray-600 px-8 py-3 rounded-full font-sans text-sm font-medium hover:border-gray-500 transition">
+        Lihat Template
+      </a>
+    </div>
+
+    <!-- Scroll indicator -->
+    <div class="animate-fade-up delay-700 mt-16 flex flex-col items-center gap-2 text-gray-300">
+      <span class="text-xs tracking-widest font-sans uppercase">Scroll</span>
+      <svg class="w-4 h-4 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ===== TEMPLATE GALLERY ===== -->
+  <section id="templates" class="py-24 px-6 bg-white">
+    <div class="max-w-6xl mx-auto">
+
+      <div class="reveal text-center mb-16">
+        <p class="text-xs tracking-[0.3em] uppercase text-gray-400 font-sans mb-3">Pilih Gaya Favoritmu</p>
+        <h2 class="font-script text-5xl text-gray-700">Koleksi Template</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+
+        <!-- Template: Simple (Biru Elegan) -->
+        <div class="reveal card-hover bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          <!-- Mock preview visual -->
+          <div class="relative bg-gradient-to-b from-blue-50 to-white h-72 flex flex-col items-center justify-center gap-3 overflow-hidden">
+            <div class="absolute inset-0 opacity-5" style="background-image: url('data:image/svg+xml,%3Csvg width=60 height=60 viewBox=0 0 60 60 xmlns=http://www.w3.org/2000/svg%3E%3Cg fill=%234A6FA5 fill-opacity=1%3E%3Cpath d=M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4z/%3E%3C/g%3E%3C/svg%3E')"></div>
+            <p class="font-sans text-xs tracking-[0.25em] uppercase text-blue-400">The Wedding Of</p>
+            <p class="font-script text-5xl text-blue-600">Groom & Bride</p>
+            <p class="font-serif text-sm text-blue-400">Saturday, 01 January 2025</p>
+            <div class="mt-2 bg-blue-600 text-white text-xs px-6 py-2 rounded-full font-sans">Buka Undangan</div>
+            <span class="template-badge bg-blue-100 text-blue-600">Simple</span>
+          </div>
+          <div class="p-6">
+            <h3 class="font-serif text-xl text-gray-800 mb-1">Simple Elegance</h3>
+            <p class="text-sm text-gray-400 font-sans mb-5">Bersih, minimalis, dan elegan. Cocok untuk semua pasangan.</p>
+            <div class="flex gap-3">
+              <a href="/demo-simple" target="_blank"
+                 class="flex-1 text-center border border-gray-200 text-gray-600 text-sm py-2 rounded-full hover:border-gray-400 transition font-sans">
+                Lihat Demo
+              </a>
+              <a href="/admin"
+                 class="flex-1 text-center bg-blue-600 text-white text-sm py-2 rounded-full hover:bg-blue-700 transition font-sans">
+                Pakai Template
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Template: Luxury (Emerald Gold) -->
+        <div class="reveal card-hover bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden" style="transition-delay: 0.1s">
+          <div class="relative bg-gradient-to-b from-emerald-950 to-emerald-900 h-72 flex flex-col items-center justify-center gap-3 overflow-hidden">
+            <!-- Gold decorative lines -->
+            <div class="absolute top-6 left-6 right-6 h-px bg-gradient-to-r from-transparent via-yellow-400 to-transparent opacity-40"></div>
+            <div class="absolute bottom-6 left-6 right-6 h-px bg-gradient-to-r from-transparent via-yellow-400 to-transparent opacity-40"></div>
+            <p class="font-sans text-xs tracking-[0.3em] uppercase text-yellow-400 opacity-80">The Wedding Of</p>
+            <p class="font-script text-5xl text-yellow-300">Groom & Bride</p>
+            <div class="w-16 h-px bg-yellow-500 opacity-50"></div>
+            <p class="font-serif text-sm text-emerald-300 italic">Saturday, 01 January 2025</p>
+            <div class="mt-2 border border-yellow-400 text-yellow-300 text-xs px-6 py-2 rounded-full font-sans tracking-widest">
+              BUKA UNDANGAN
+            </div>
+            <span class="template-badge bg-yellow-400 text-emerald-900">Luxury</span>
+          </div>
+          <div class="p-6">
+            <h3 class="font-serif text-xl text-gray-800 mb-1">Luxury Emerald</h3>
+            <p class="text-sm text-gray-400 font-sans mb-5">Mewah dan modern dengan sentuhan emerald dan gold.</p>
+            <div class="flex gap-3">
+              <a href="/demo-luxury" target="_blank"
+                 class="flex-1 text-center border border-gray-200 text-gray-600 text-sm py-2 rounded-full hover:border-gray-400 transition font-sans">
+                Lihat Demo
+              </a>
+              <a href="/admin"
+                 class="flex-1 text-center bg-emerald-700 text-white text-sm py-2 rounded-full hover:bg-emerald-800 transition font-sans">
+                Pakai Template
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card: Coming Soon -->
+        <div class="reveal card-hover bg-gray-50 rounded-2xl border border-dashed border-gray-200 h-auto min-h-[420px] flex flex-col items-center justify-center gap-4 p-8 text-center" style="transition-delay: 0.2s">
+          <div class="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-2">
+            <svg class="w-7 h-7 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"/>
+            </svg>
+          </div>
+          <h3 class="font-serif text-xl text-gray-400">Segera Hadir</h3>
+          <p class="text-sm text-gray-400 font-sans">Template baru sedang dalam pengerjaan. Stay tuned!</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FITUR ===== -->
+  <section id="fitur" class="py-24 px-6 bg-gray-50">
+    <div class="max-w-4xl mx-auto">
+      <div class="reveal text-center mb-16">
+        <p class="text-xs tracking-[0.3em] uppercase text-gray-400 font-sans mb-3">Kenapa Undiangan?</p>
+        <h2 class="font-script text-5xl text-gray-700">Semua yang Kamu Butuhkan</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+        <div class="reveal bg-white rounded-2xl p-6 border border-gray-100">
+          <div class="text-3xl mb-4">💌</div>
+          <h3 class="font-serif text-lg text-gray-800 mb-2">Link Personal</h3>
+          <p class="text-sm text-gray-400 font-sans leading-relaxed">Setiap tamu mendapat link undangan unik dengan nama mereka sendiri.</p>
+        </div>
+
+        <div class="reveal bg-white rounded-2xl p-6 border border-gray-100" style="transition-delay:0.1s">
+          <div class="text-3xl mb-4">📋</div>
+          <h3 class="font-serif text-lg text-gray-800 mb-2">Manajemen Tamu</h3>
+          <p class="text-sm text-gray-400 font-sans leading-relaxed">Import daftar tamu dari Excel, export link undangan sekaligus.</p>
+        </div>
+
+        <div class="reveal bg-white rounded-2xl p-6 border border-gray-100" style="transition-delay:0.2s">
+          <div class="text-3xl mb-4">✅</div>
+          <h3 class="font-serif text-lg text-gray-800 mb-2">RSVP Online</h3>
+          <p class="text-sm text-gray-400 font-sans leading-relaxed">Tamu konfirmasi kehadiran langsung dari undangan digital mereka.</p>
+        </div>
+
+        <div class="reveal bg-white rounded-2xl p-6 border border-gray-100" style="transition-delay:0.3s">
+          <div class="text-3xl mb-4">🖼️</div>
+          <h3 class="font-serif text-lg text-gray-800 mb-2">Galeri Foto</h3>
+          <p class="text-sm text-gray-400 font-sans leading-relaxed">Upload foto prewedding dan tampilkan di undangan dengan indah.</p>
+        </div>
+
+        <div class="reveal bg-white rounded-2xl p-6 border border-gray-100" style="transition-delay:0.4s">
+          <div class="text-3xl mb-4">🎵</div>
+          <h3 class="font-serif text-lg text-gray-800 mb-2">Musik Latar</h3>
+          <p class="text-sm text-gray-400 font-sans leading-relaxed">Tambahkan lagu favorit sebagai musik latar undangan.</p>
+        </div>
+
+        <div class="reveal bg-white rounded-2xl p-6 border border-gray-100" style="transition-delay:0.5s">
+          <div class="text-3xl mb-4">🗺️</div>
+          <h3 class="font-serif text-lg text-gray-800 mb-2">Peta Lokasi</h3>
+          <p class="text-sm text-gray-400 font-sans leading-relaxed">Tautkan Google Maps agar tamu mudah menemukan lokasi acara.</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CTA ===== -->
+  <section class="py-24 px-6 bg-gray-900 text-white text-center">
+    <div class="max-w-2xl mx-auto reveal">
+      <h2 class="font-script text-6xl mb-4 text-white">Mulai Sekarang</h2>
+      <p class="font-serif text-lg text-gray-400 mb-8 italic">Buat undangan impianmu dalam hitungan menit.</p>
+      <a href="/admin"
+         class="inline-block bg-white text-gray-900 px-10 py-3 rounded-full font-sans text-sm font-medium hover:bg-gray-100 transition">
+        Buat Undangan Gratis
+      </a>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="py-8 px-6 text-center border-t border-gray-100">
+    <p class="font-script text-2xl text-gray-400 mb-1">Undiangan</p>
+    <p class="text-xs text-gray-300 font-sans">Undangan Pernikahan Digital yang Elegan</p>
+  </footer>
+
+  <script>
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    reveals.forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>

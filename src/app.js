@@ -30,15 +30,31 @@ app.get('/admin', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/admin.html'));
 });
 
-// Dynamic template serving berdasarkan slug
-app.get(['/', '/:slug'], async (req, res) => {
+// Halaman utama → landing page
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, '../public/index.html'));
+});
+
+// Demo pages
+app.get('/demo-simple', (req, res) => {
+  res.sendFile(path.join(__dirname, '../public/simple-1.html'));
+});
+
+app.get('/demo-luxury', (req, res) => {
+  res.sendFile(path.join(__dirname, '../public/luxury-1.html'));
+});
+
+// Dynamic template serving berdasarkan slug undangan
+app.get('/:slug', async (req, res) => {
   const { slug } = req.params;
 
-  if (!slug) {
-    return res.sendFile(path.join(__dirname, '../public/simple-1.html'));
+  // Skip file requests
+  if (slug.includes('.')) {
+    return res.status(404).send('Not Found');
   }
 
-  if (slug.includes('.')) {
+  // Skip reserved routes
+  if (['admin', 'demo-simple', 'demo-luxury'].includes(slug)) {
     return res.status(404).send('Not Found');
   }
 
@@ -48,7 +64,11 @@ app.get(['/', '/:slug'], async (req, res) => {
       [slug]
     );
 
-    const templateName = (rows[0] && rows[0].template) ? rows[0].template : 'simple-1';
+    if (rows.length === 0) {
+      return res.status(404).sendFile(path.join(__dirname, '../public/index.html'));
+    }
+
+    const templateName = rows[0].template || 'simple-1';
     const templatePath = path.join(__dirname, `../public/${templateName}.html`);
 
     res.sendFile(templatePath, (err) => {
