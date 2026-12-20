@@ -1,100 +1,108 @@
-const { db } = require('../config/database');
-const fs = require('fs');
-const path = require('path');
+const { pool } = require('../config/database');
+const { cloudinary } = require('../middleware/uploadMiddleware');
 
-const createInvitation = (req, res) => {
+const createInvitation = async (req, res) => {
   const {
     groom_name, bride_name, wedding_date, akad_time, resepsi_time,
-    venue_name, venue_address, primary_color, slug
+    venue_name, venue_address, primary_color, slug, template
   } = req.body;
 
   const user_id = req.user.id;
-
-  // Simple slug generation if not provided
   const finalSlug = slug || `${groom_name}-${bride_name}-${Date.now()}`.toLowerCase().replace(/\s+/g, '-');
 
   try {
-    const safeAkadTime = akad_time || '08:00 WIB';
+    const safeAkadTime    = akad_time    || '08:00 WIB';
     const safeResepsiTime = resepsi_time || '11:00 - 13:00 WIB';
-    const safeVenueName = venue_name || 'Venue';
+    const safeVenueName   = venue_name   || 'Venue';
     const safeVenueAddress = venue_address || 'Alamat menyusul';
     const safePrimaryColor = primary_color || '#4A6FA5';
+    const safeTemplate    = template     || 'simple-1';
 
-    const stmt = db.prepare(`
-      INSERT INTO invitations (
-        user_id, slug, groom_name, bride_name, wedding_date, akad_time,
-        resepsi_time, venue_name, venue_address, primary_color
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
-
-    const info = stmt.run(
-      user_id, finalSlug, groom_name, bride_name, wedding_date, safeAkadTime,
-      safeResepsiTime, safeVenueName, safeVenueAddress, safePrimaryColor
+    const { rows } = await pool.query(
+      `INSERT INTO invitations
+        (user_id, slug, groom_name, bride_name, wedding_date, akad_time,
+         resepsi_time, venue_name, venue_address, primary_color, template)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
+       RETURNING id, slug`,
+      [user_id, finalSlug, groom_name, bride_name, wedding_date, safeAkadTime,
+       safeResepsiTime, safeVenueName, safeVenueAddress, safePrimaryColor, safeTemplate]
     );
 
     res.status(201).json({
       message: 'Invitation created successfully',
-      invitationId: info.lastInsertRowid,
-      slug: finalSlug
+      invitationId: rows[0].id,
+      slug: rows[0].slug
     });
   } catch (error) {
     console.error(error);
-    if (error.code === 'SQLITE_CONSTRAINT_UNIQUE') {
+    if (error.code === '23505') {
       return res.status(400).json({ message: 'Slug already exists' });
     }
     res.status(500).json({ message: 'Server error' });
   }
 };
 
-const getInvitationBySlug = (req, res) => {
+const getInvitationBySlug = async (req, res) => {
   const { slug } = req.params;
 
   try {
-    const invitation = db.prepare('SELECT * FROM invitations WHERE slug = ?').get(slug);
+    const { rows } = await pool.query(
+      'SELECT * FROM invitations WHERE slug = $1',
+      [slug]
+    );
 
-    if (!invitation) {
+    if (rows.length === 0) {
       return res.status(404).json({ message: 'Invitation not found' });
     }
 
-    // Get gallery images
-    const gallery = db.prepare('SELECT * FROM gallery WHERE invitation_id = ?').all(invitation.id);
-    
-    // Get RSVPs (optional, maybe distinct endpoint, but useful for dashboard)
-    // For public view, maybe we don't need RSVPs list. 
-    // But for admin, we might need it. This endpoint is public though.
-    // So let's just return invitation details + gallery.
+    const invitation = rows[0];
+    const gallery = await pool.query(
+      'SELECT * FROM gallery WHERE invitation_id = $1',
+      [invitation.id]
+    );
 
-    res.json({ ...invitation, gallery });
+    res.json({ ...invitation, gallery: gallery.rows });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Server error' });
   }
 };
 
-const updateInvitation = (req, res) => {
+const updateInvitation = async (req, res) => {
   const { id } = req.params;
   const updates = req.body;
   const user_id = req.user.id;
 
   try {
-    // Check ownership
-    const invitation = db.prepare('SELECT * FROM invitations WHERE id = ?').get(id);
-    if (!invitation) {
-      return res.status(404).json({ message: 'Invitation not found' });
-    }
-    if (invitation.user_id !== user_id) {
-      return res.status(403).json({ message: 'Not authorized' });
+    const { rows } = await pool.query('SELECT * FROM invitations WHERE id = $1', [id]);
+    if (rows.length === 0) return res.status(404).json({ message: 'Invitation not found' });
+    if (rows[0].user_id !== user_id) return res.status(403).json({ message: 'Not authorized' });
+
+    const allowedUpdates = [
+      'slug', 'groom_name', 'bride_name', 'wedding_date', 'akad_time',
+      'resepsi_time', 'venue_name', 'venue_address', 'primary_color',
+      'gift_bank', 'gift_account_name', 'gift_account_number',
+      'groom_parents_text', 'bride_parents_text', 'maps_url', 'template'
+    ];
+
+    const filteredUpdates = {};
+    Object.keys(updates).forEach(key => {
+      if (allowedUpdates.includes(key)) filteredUpdates[key] = updates[key];
+    });
+
+    if (Object.keys(filteredUpdates).length === 0) {
+      return res.status(400).json({ message: 'No valid fields to update' });
     }
 
-    const fields = Object.keys(updates).map((key) => `${key} = ?`).join(', ');
-    const values = Object.values(updates);
+    const fields = Object.keys(filteredUpdates)
+      .map((key, i) => `${key} = $${i + 1}`)
+      .join(', ');
+    const values = [...Object.values(filteredUpdates), id];
 
-    if (fields.length === 0) {
-      return res.status(400).json({ message: 'No fields to update' });
-    }
-
-    const stmt = db.prepare(`UPDATE invitations SET ${fields} WHERE id = ?`);
-    stmt.run(...values, id);
+    await pool.query(
+      `UPDATE invitations SET ${fields} WHERE id = $${values.length}`,
+      values
+    );
 
     res.json({ message: 'Invitation updated successfully' });
   } catch (error) {
@@ -103,20 +111,23 @@ const updateInvitation = (req, res) => {
   }
 };
 
-const getMyInvitations = (req, res) => {
-    const user_id = req.user.id;
-    try {
-        const invitations = db.prepare('SELECT * FROM invitations WHERE user_id = ?').all(user_id);
-        res.json(invitations);
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: 'Server error' });
-    }
-}
+const getMyInvitations = async (req, res) => {
+  const user_id = req.user.id;
+  try {
+    const { rows } = await pool.query(
+      'SELECT * FROM invitations WHERE user_id = $1 ORDER BY created_at DESC',
+      [user_id]
+    );
+    res.json(rows);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
 
-const updateCouplePhoto = (req, res) => {
+const updateCouplePhoto = async (req, res) => {
   const { id } = req.params;
-  const { role } = req.body; // 'groom' or 'bride'
+  const { role } = req.body;
   const user_id = req.user.id;
   const file = req.file;
 
@@ -125,26 +136,33 @@ const updateCouplePhoto = (req, res) => {
   }
 
   try {
-    const inv = db.prepare('SELECT id, user_id FROM invitations WHERE id = ?').get(id);
-    if (!inv) return res.status(404).json({ message: 'Undangan tidak ditemukan' });
-    if (inv.user_id !== user_id) return res.status(403).json({ message: 'Tidak berhak' });
+    const { rows } = await pool.query('SELECT id, user_id, groom_image, bride_image FROM invitations WHERE id = $1', [id]);
+    if (rows.length === 0) return res.status(404).json({ message: 'Undangan tidak ditemukan' });
+    if (rows[0].user_id !== user_id) return res.status(403).json({ message: 'Tidak berhak' });
 
-    let column = '';
-    if (role === 'groom') column = 'groom_image';
-    else if (role === 'bride') column = 'bride_image';
-    
-    const filePath = `/uploads/${file.filename}`;
-    
-    db.prepare(`UPDATE invitations SET ${column} = ? WHERE id = ?`).run(filePath, id);
-    
-    res.json({ message: 'Foto berhasil diupdate', path: filePath });
+    const inv = rows[0];
+    const column = role === 'groom' ? 'groom_image' : 'bride_image';
+
+    // Hapus foto lama di Cloudinary jika ada
+    const oldUrl = inv[column];
+    if (oldUrl) {
+      const publicId = extractCloudinaryPublicId(oldUrl);
+      if (publicId) await cloudinary.uploader.destroy(publicId);
+    }
+
+    // file.path adalah Cloudinary URL (dari multer-storage-cloudinary)
+    const fileUrl = file.path;
+
+    await pool.query(`UPDATE invitations SET ${column} = $1 WHERE id = $2`, [fileUrl, id]);
+
+    res.json({ message: 'Foto berhasil diupdate', path: fileUrl });
   } catch (e) {
     console.error(e);
     res.status(500).json({ message: 'Server error' });
   }
 };
 
-const updateMusic = (req, res) => {
+const updateMusic = async (req, res) => {
   const { id } = req.params;
   const user_id = req.user.id;
   const file = req.file;
@@ -154,51 +172,67 @@ const updateMusic = (req, res) => {
   }
 
   try {
-    const inv = db.prepare('SELECT id, user_id FROM invitations WHERE id = ?').get(id);
-    if (!inv) return res.status(404).json({ message: 'Undangan tidak ditemukan' });
-    if (inv.user_id !== user_id) return res.status(403).json({ message: 'Tidak berhak' });
+    const { rows } = await pool.query('SELECT id, user_id, music_url FROM invitations WHERE id = $1', [id]);
+    if (rows.length === 0) return res.status(404).json({ message: 'Undangan tidak ditemukan' });
+    if (rows[0].user_id !== user_id) return res.status(403).json({ message: 'Tidak berhak' });
 
-    const filePath = `/uploads/${file.filename}`;
-    
-    db.prepare('UPDATE invitations SET music_url = ? WHERE id = ?').run(filePath, id);
-    
-    res.json({ message: 'Musik berhasil diupdate', path: filePath });
+    // Hapus musik lama di Cloudinary jika ada
+    const oldUrl = rows[0].music_url;
+    if (oldUrl) {
+      const publicId = extractCloudinaryPublicId(oldUrl);
+      if (publicId) await cloudinary.uploader.destroy(publicId, { resource_type: 'video' });
+    }
+
+    const fileUrl = file.path;
+    await pool.query('UPDATE invitations SET music_url = $1 WHERE id = $2', [fileUrl, id]);
+
+    res.json({ message: 'Musik berhasil diupdate', path: fileUrl });
   } catch (e) {
     console.error(e);
     res.status(500).json({ message: 'Server error' });
   }
 };
 
-module.exports = { createInvitation, getInvitationBySlug, updateInvitation, getMyInvitations, updateCouplePhoto, updateMusic };
-const deleteInvitation = (req, res) => {
+const deleteInvitation = async (req, res) => {
   const { id } = req.params;
   const user_id = req.user.id;
+
   try {
-    const inv = db.prepare('SELECT * FROM invitations WHERE id = ?').get(id);
-    if (!inv) return res.status(404).json({ message: 'Invitation not found' });
-    if (inv.user_id !== user_id) return res.status(403).json({ message: 'Not authorized' });
-    const gallery = db.prepare('SELECT image_path FROM gallery WHERE invitation_id = ?').all(id);
-    const files = [];
-    if (inv.groom_image) files.push(inv.groom_image);
-    if (inv.bride_image) files.push(inv.bride_image);
-    for (const g of gallery) files.push(g.image_path);
-    for (const p of files) {
-      const fname = String(p || '').replace('/uploads/', '');
-      const uploadDir = process.env.DATA_DIR 
-        ? path.join(process.env.DATA_DIR, 'uploads')
-        : path.resolve(__dirname, '../../uploads');
-      const fpath = path.join(uploadDir, fname);
-      try {
-        if (fs.existsSync(fpath)) fs.unlinkSync(fpath);
-      } catch {}
+    const { rows } = await pool.query('SELECT * FROM invitations WHERE id = $1', [id]);
+    if (rows.length === 0) return res.status(404).json({ message: 'Invitation not found' });
+    if (rows[0].user_id !== user_id) return res.status(403).json({ message: 'Not authorized' });
+
+    const inv = rows[0];
+
+    // Kumpulkan semua URL file untuk dihapus dari Cloudinary
+    const galleryRes = await pool.query('SELECT image_path FROM gallery WHERE invitation_id = $1', [id]);
+    const filesToDelete = [];
+
+    if (inv.groom_image) filesToDelete.push({ url: inv.groom_image, type: 'image' });
+    if (inv.bride_image) filesToDelete.push({ url: inv.bride_image, type: 'image' });
+    if (inv.music_url)   filesToDelete.push({ url: inv.music_url,   type: 'video' });
+    for (const g of galleryRes.rows) {
+      filesToDelete.push({ url: g.image_path, type: 'image' });
     }
-    const tx = db.transaction(() => {
-      db.prepare('DELETE FROM gallery WHERE invitation_id = ?').run(id);
-      db.prepare('DELETE FROM guests WHERE invitation_id = ?').run(id);
-      db.prepare('DELETE FROM rsvps WHERE invitation_id = ?').run(id);
-      db.prepare('DELETE FROM invitations WHERE id = ?').run(id);
-    });
-    tx();
+
+    // Hapus semua file dari Cloudinary
+    for (const f of filesToDelete) {
+      const publicId = extractCloudinaryPublicId(f.url);
+      if (publicId) {
+        try {
+          await cloudinary.uploader.destroy(publicId, { resource_type: f.type });
+        } catch (e) {
+          console.error('Failed to delete Cloudinary file:', publicId, e.message);
+        }
+      }
+    }
+
+    // Hapus semua data terkait dari DB
+    await pool.query('DELETE FROM gallery WHERE invitation_id = $1', [id]);
+    await pool.query('DELETE FROM guests  WHERE invitation_id = $1', [id]);
+    await pool.query('DELETE FROM rsvps   WHERE invitation_id = $1', [id]);
+    await pool.query('DELETE FROM invitations WHERE id = $1', [id]);
+
     res.json({ message: 'Invitation deleted successfully' });
   } catch (error) {
     console.error(error);
@@ -206,4 +240,28 @@ const deleteInvitation = (req, res) => {
   }
 };
 
-module.exports.deleteInvitation = deleteInvitation;
+// Helper: ekstrak public_id dari Cloudinary URL
+// Contoh URL: https://res.cloudinary.com/demo/image/upload/v123/undiangan/images/abc.jpg
+// Public ID: undiangan/images/abc
+function extractCloudinaryPublicId(url) {
+  if (!url || !url.includes('cloudinary.com')) return null;
+  try {
+    const parts = url.split('/upload/');
+    if (parts.length < 2) return null;
+    // Hapus versi (v123/) jika ada, lalu hapus ekstensi
+    const withoutVersion = parts[1].replace(/^v\d+\//, '');
+    return withoutVersion.replace(/\.[^/.]+$/, '');
+  } catch {
+    return null;
+  }
+}
+
+module.exports = {
+  createInvitation,
+  getInvitationBySlug,
+  updateInvitation,
+  getMyInvitations,
+  updateCouplePhoto,
+  updateMusic,
+  deleteInvitation
+};

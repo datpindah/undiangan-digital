@@ -2,48 +2,76 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const { initDb } = require('./config/database');
+const { initDb, pool } = require('./config/database');
 const seedAdmin = require('./scripts/seed_admin');
 
-const authRoutes = require('./routes/authRoutes');
+const authRoutes       = require('./routes/authRoutes');
 const invitationRoutes = require('./routes/invitationRoutes');
-const galleryRoutes = require('./routes/galleryRoutes');
-const rsvpRoutes = require('./routes/rsvpRoutes');
-const guestRoutes = require('./routes/guestRoutes');
+const galleryRoutes    = require('./routes/galleryRoutes');
+const rsvpRoutes       = require('./routes/rsvpRoutes');
+const guestRoutes      = require('./routes/guestRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Initialize Database
-initDb();
-
 // Middleware
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname, '../public'))); // Serve static files
-const uploadDir = process.env.DATA_DIR 
-  ? path.join(process.env.DATA_DIR, 'uploads')
-  : path.join(__dirname, '../uploads');
-
-app.use('/uploads', express.static(uploadDir));
+app.use(express.static(path.join(__dirname, '../public')));
 
 // Routes
-app.use('/api/auth', authRoutes);
+app.use('/api/auth',        authRoutes);
 app.use('/api/invitations', invitationRoutes);
-app.use('/api/gallery', galleryRoutes);
-app.use('/api/rsvp', rsvpRoutes);
-app.use('/api/guests', guestRoutes);
+app.use('/api/gallery',     galleryRoutes);
+app.use('/api/rsvp',        rsvpRoutes);
+app.use('/api/guests',      guestRoutes);
 
 app.get('/admin', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/admin.html'));
 });
-app.get(['/', '/:slug'], (req, res) => {
-  res.sendFile(path.join(__dirname, '../public/index.html'));
+
+// Dynamic template serving berdasarkan slug
+app.get(['/', '/:slug'], async (req, res) => {
+  const { slug } = req.params;
+
+  if (!slug) {
+    return res.sendFile(path.join(__dirname, '../public/simple-1.html'));
+  }
+
+  if (slug.includes('.')) {
+    return res.status(404).send('Not Found');
+  }
+
+  try {
+    const { rows } = await pool.query(
+      'SELECT template FROM invitations WHERE slug = $1',
+      [slug]
+    );
+
+    const templateName = (rows[0] && rows[0].template) ? rows[0].template : 'simple-1';
+    const templatePath = path.join(__dirname, `../public/${templateName}.html`);
+
+    res.sendFile(templatePath, (err) => {
+      if (err) {
+        console.error(`Template ${templateName} not found, using fallback.`);
+        res.sendFile(path.join(__dirname, '../public/simple-1.html'));
+      }
+    });
+  } catch (e) {
+    console.error(e);
+    res.sendFile(path.join(__dirname, '../public/simple-1.html'));
+  }
 });
 
-// Start server
-seedAdmin().then(() => {
+// Start server (untuk local dev)
+const start = async () => {
+  await initDb();
+  await seedAdmin();
   app.listen(PORT, () => {
     console.log(`Server is running on port ${PORT}`);
   });
-});
+};
+
+start();
+
+module.exports = app;

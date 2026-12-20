@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS invitations (
   groom_image TEXT,
   bride_image TEXT,
   music_url TEXT,
+  template TEXT DEFAULT 'simple-1',
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );

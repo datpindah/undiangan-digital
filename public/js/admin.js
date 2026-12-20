@@ -35,6 +35,7 @@ const uploadBridePhotoBtn = document.getElementById('uploadBridePhotoBtn')
 const bridePhotoInput = document.getElementById('bridePhotoInput')
 const uploadMusicBtn = document.getElementById('uploadMusicBtn')
 const musicInput = document.getElementById('musicInput')
+const exportGuestBtn = document.getElementById('exportGuestBtn')
 
 function setToken(t) {
   token = t
@@ -192,6 +193,12 @@ function fillEditForm(inv) {
   editInvitationForm.querySelector('input[name="gift_account_number"]').value = inv.gift_account_number || ''
   editInvitationForm.querySelector('input[name="gift_account_name"]').value = inv.gift_account_name || ''
   editInvitationForm.querySelector('input[name="maps_url"]').value = inv.maps_url || ''
+  
+  // Set Template
+  const templateSelect = editInvitationForm.querySelector('select[name="template"]');
+  if (templateSelect) {
+      templateSelect.value = inv.template || 'simple-1';
+  }
 
   // Current Files
   const groomEl = document.getElementById('currentGroomPhoto');
@@ -438,6 +445,46 @@ loadRsvpBtn.addEventListener('click', async () => {
       </tr>
     `).join('')
   } catch {}
+})
+
+exportGuestBtn.addEventListener('click', async () => {
+    const invId = guestInvitationSelect.value
+    if (!invId) return alert('Pilih undangan dulu')
+    
+    try {
+        const res = await fetch(`/api/guests/${invId}/export`, {
+            headers: { Authorization: `Bearer ${token}` }
+        })
+        
+        if (res.ok) {
+            const blob = await res.blob()
+            const url = window.URL.createObjectURL(blob)
+            const a = document.createElement('a')
+            a.href = url
+            
+            // Try to get filename from header
+            const disposition = res.headers.get('Content-Disposition')
+            let filename = `guests_${invId}.xlsx`
+            if (disposition && disposition.indexOf('attachment') !== -1) {
+                const filenameRegex = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/;
+                const matches = filenameRegex.exec(disposition);
+                if (matches != null && matches[1]) { 
+                    filename = matches[1].replace(/['"]/g, '');
+                }
+            }
+            a.download = filename
+            document.body.appendChild(a)
+            a.click()
+            a.remove()
+            window.URL.revokeObjectURL(url)
+        } else {
+            const data = await res.json()
+            alert(data.message || 'Gagal export tamu')
+        }
+    } catch (e) {
+        console.error(e)
+        alert('Error download')
+    }
 })
 
 init()

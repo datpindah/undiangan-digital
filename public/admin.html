@@ -68,12 +68,37 @@
                 <!-- 1. Create Invitation -->
                 <div class="bg-white p-6 rounded-xl shadow-sm">
                     <h2 class="font-bold text-lg text-gray-800 mb-4 border-b pb-2">Buat Undangan Baru</h2>
-                    <form id="createInvitationForm" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <input type="text" name="groom_name" placeholder="Nama Pria (Romeo)" class="px-4 py-2 border rounded" required>
-                        <input type="text" name="bride_name" placeholder="Nama Wanita (Juliet)" class="px-4 py-2 border rounded" required>
-                        <input type="text" name="slug" placeholder="URL Slug (romeo-juliet)" class="px-4 py-2 border rounded" required>
-                        <input type="date" name="wedding_date" class="px-4 py-2 border rounded" required>
-                        <button type="submit" class="md:col-span-2 py-2 bg-primary text-white rounded hover:bg-accent transition">Buat Undangan</button>
+                    <form id="createInvitationForm" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="text-xs text-gray-500">Nama Pria</label>
+                                <input type="text" name="groom_name" class="w-full px-4 py-2 border rounded" required>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-500">Nama Wanita</label>
+                                <input type="text" name="bride_name" class="w-full px-4 py-2 border rounded" required>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-500">Tanggal</label>
+                                <input type="date" name="wedding_date" class="w-full px-4 py-2 border rounded" required>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-500">Slug (Link URL)</label>
+                                <input type="text" name="slug" class="w-full px-4 py-2 border rounded" placeholder="misal: romeo-juliet">
+                            </div>
+                            
+                            <!-- Template Selection for Create -->
+                            <div class="md:col-span-2">
+                                <label class="text-xs text-gray-500">Pilih Template</label>
+                                <select name="template" class="w-full px-4 py-2 border rounded">
+                                    <option value="simple-1">Simple 1 (Default)</option>
+                                    <option value="luxury-1">Luxury 1 (Premium)</option>
+                                    <option value="elegant-1">Elegant 1 (Coming Soon)</option>
+                                </select>
+                            </div>
+
+                        </div>
+                        <button type="submit" class="w-full py-2 bg-primary text-white rounded hover:bg-accent transition">Buat Undangan</button>
                     </form>
                 </div>
 
@@ -85,6 +110,14 @@
                     </select>
                     <form id="editInvitationForm" class="space-y-4">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="md:col-span-2">
+                                <label class="text-xs text-gray-500">Template</label>
+                                <select name="template" class="w-full px-4 py-2 border rounded">
+                                    <option value="simple-1">Simple 1 (Default)</option>
+                                    <option value="luxury-1">Luxury 1 (Premium)</option>
+                                    <option value="elegant-1">Elegant 1 (Coming Soon)</option>
+                                </select>
+                            </div>
                             <div>
                                 <label class="text-xs text-gray-500">Nama Pria</label>
                                 <input type="text" name="groom_name" class="w-full px-4 py-2 border rounded">
@@ -197,6 +230,15 @@
                             <button id="uploadBulkGuestBtn" class="px-4 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">Upload Excel</button>
                         </div>
                         <p class="text-xs text-gray-400 mt-1">Format: Kolom A = Nama Tamu</p>
+                    </div>
+
+                    <div class="flex justify-end mb-2">
+                        <button id="exportGuestBtn" class="px-3 py-1 bg-gray-600 text-white text-xs rounded hover:bg-gray-700 flex items-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                            </svg>
+                            Download Excel
+                        </button>
                     </div>
 
                     <ul id="guestList" class="space-y-2 max-h-60 overflow-y-auto border rounded p-2">

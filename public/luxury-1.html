@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Wedding Of</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1a4d3e', // Dark Emerald
+                        secondary: '#2d6a58', // Lighter Emerald
+                        accent: '#d4af37', // Gold
+                        gold: '#d4af37',
+                        dark: '#0f2f26',
+                    },
+                    fontFamily: {
+                        script: ['"Great Vibes"', 'cursive'],
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    },
+                    animation: {
+                        'spin-slow': 'spin 8s linear infinite',
+                        'fade-in': 'fadeIn 1.5s ease-out forwards',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        .leaf-shape-1 {
+            border-radius: 0 80px 0 80px;
+        }
+        .leaf-shape-2 {
+            border-radius: 80px 0 80px 0;
+        }
+        .text-shadow {
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .text-shadow-gold {
+            text-shadow: 1px 1px 2px rgba(212, 175, 55, 0.5);
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-800 bg-white overflow-x-hidden">
+
+    <!-- Audio Control -->
+    <div id="audio-control" class="fixed bottom-4 left-4 z-50 hidden">
+        <button id="musicBtn" class="bg-black/50 backdrop-blur-sm p-3 rounded-full text-white hover:bg-black/70 transition-all border border-gold/30">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path></svg>
+        </button>
+    </div>
+    <audio id="bg-music" loop></audio>
+
+    <!-- 1. Cover Section (Hero) -->
+    <section id="cover" class="fixed inset-0 z-50 flex flex-col items-center justify-center min-h-screen text-center bg-gray-900 transition-transform duration-1000 ease-in-out bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2070&auto=format&fit=crop');">
+        <!-- Dark Overlay -->
+        <div class="absolute inset-0 bg-primary/40 backdrop-blur-[2px]"></div>
+        
+        <div class="relative z-10 w-full max-w-lg px-6 flex flex-col items-center justify-between h-full py-12">
+            
+            <div class="mt-8 space-y-2">
+                <p class="text-white/90 font-serif tracking-widest uppercase text-sm animate-fade-in">The Wedding Of</p>
+                <h1 id="cover-names" class="text-5xl md:text-6xl font-script text-white text-shadow animate-fade-in delay-100">Dika & Zahra</h1>
+            </div>
+
+            <!-- Leaf Shaped Photos -->
+            <div class="relative w-72 h-72 my-4 animate-fade-in delay-200">
+                <!-- Photo 1 -->
+                <div class="absolute top-0 left-4 w-40 h-40 bg-gray-200 leaf-shape-1 overflow-hidden border-4 border-white shadow-xl z-10">
+                    <img id="groom-img-cover" src="https://images.unsplash.com/photo-1511285560982-1351cdeb9821?auto=format&fit=crop&q=80&w=300&h=300" class="w-full h-full object-cover">
+                </div>
+                <!-- Photo 2 -->
+                <div class="absolute bottom-0 right-4 w-40 h-40 bg-gray-200 leaf-shape-2 overflow-hidden border-4 border-white shadow-xl z-20">
+                    <img id="bride-img-cover" src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&q=80&w=300&h=300" class="w-full h-full object-cover">
+                </div>
+            </div>
+
+            <div class="w-full space-y-6 animate-fade-in delay-300">
+                <div class="text-white">
+                    <p class="text-sm font-light mb-1">Kepada Yth.</p>
+                    <h3 id="guest-display" class="text-2xl font-serif font-bold text-shadow">Nama Tamu</h3>
+                    <p class="text-[10px] text-white/70 mt-1 italic">Mohon maaf apabila ada kesalahan penulisan nama/gelar</p>
+                </div>
+
+                <button onclick="openInvitation()" class="px-8 py-3 bg-white text-primary font-bold rounded-full hover:bg-gold hover:text-white transition-all shadow-lg transform hover:-translate-y-1">
+                    <span class="flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 19v-8.93a2 2 0 01.89-1.664l7-4.666a2 2 0 012.22 0l7 4.666A2 2 0 0121 10.07V19M3 19a2 2 0 002 2h14a2 2 0 002-2M3 19l6.75-4.5M21 19l-6.75-4.5M3 10l6.75 4.5M21 10l-6.75 4.5m0 0l-1.14.76a2 2 0 01-2.22 0l-1.14-.76"></path></svg>
+                        Buka Undangan
+                    </span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main id="main-content" class="opacity-0 transition-opacity duration-1000 bg-white">
+        
+        <!-- 2. Couple Section -->
+        <section id="couple" class="relative min-h-screen py-20 px-4 bg-primary text-white overflow-hidden">
+            <!-- Background Image Overlay -->
+            <div class="absolute inset-0 z-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center"></div>
+            
+            <div class="relative z-10 max-w-4xl mx-auto text-center space-y-12">
+                
+                <div class="space-y-2">
+                    <p class="font-serif italic text-gold text-lg">The Wedding of</p>
+                    <h2 id="main-names" class="text-5xl md:text-6xl font-script text-gold mb-4">Dika & Zahra</h2>
+                    <div class="h-px w-24 bg-gold mx-auto"></div>
+                    <p id="wedding-date-main" class="text-xl font-serif mt-4">31 . 08 . 2026</p>
+                </div>
+
+                <!-- Pasangan Mempelai Header -->
+                <div class="relative py-8">
+                    <h2 class="text-3xl font-serif text-white relative z-10">PASANGAN <span class="text-gold font-script text-5xl ml-2">Mempelai</span></h2>
+                    <!-- <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Bismillah.svg/1200px-Bismillah.svg.png" class="h-12 mx-auto filter invert opacity-80 mt-6 mb-4"> -->
+                    <p class="font-script text-2xl text-gold/80 mt-4">Bismillahirrahmanirrahim</p>
+                </div>
+
+                <p class="text-sm font-light max-w-lg mx-auto leading-relaxed opacity-90">
+                    "Maha Suci Allah Subhanahu wa Ta'ala yang telah menciptakan makhluk-Nya berpasang-pasangan. Ya Allah, perkenankanlah dan Ridhoilah Pernikahan Kami."
+                </p>
+
+                <div class="grid md:grid-cols-2 gap-12 mt-12">
+                    <!-- Groom -->
+                    <div class="space-y-4">
+                        <div class="w-64 h-80 mx-auto rounded-t-full border-4 border-gold/50 overflow-hidden shadow-2xl relative group">
+                            <img id="groom-img" src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=300&h=400&fit=crop" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                        </div>
+                        <div>
+                            <h3 id="groom-name-display" class="text-3xl font-serif text-gold">Dika Saputra</h3>
+                            <p class="text-sm font-light mt-1">Putra Dari</p>
+                            <p class="text-sm font-medium mt-1" data-groom-parents>Bapak Bagus Sentosa & Ibu Anisatul Maesaroh</p>
+                            <div class="mt-3">
+                                <a href="#" class="inline-block p-2 bg-white/10 rounded-full hover:bg-gold hover:text-white transition-colors">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.072 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.069-4.85.069-3.204 0-3.584-.012-4.849-.069-3.226-.148-4.771-1.664-4.919-4.919-.058-1.265-.069-1.644-.069-4.849 0-3.204.012-3.584.069-4.849.149-3.226 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bride -->
+                    <div class="space-y-4">
+                        <div class="w-64 h-80 mx-auto rounded-t-full border-4 border-gold/50 overflow-hidden shadow-2xl relative group">
+                            <img id="bride-img" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=300&h=400&fit=crop" class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                        </div>
+                        <div>
+                            <h3 id="bride-name-display" class="text-3xl font-serif text-gold">Anisa Zahra</h3>
+                            <p class="text-sm font-light mt-1">Putri Dari</p>
+                            <p class="text-sm font-medium mt-1" data-bride-parents>Bapak Wahid & Ibu Siti Aminah</p>
+                            <div class="mt-3">
+                                <a href="#" class="inline-block p-2 bg-white/10 rounded-full hover:bg-gold hover:text-white transition-colors">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.072 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.069-4.85.069-3.204 0-3.584-.012-4.849-.069-3.226-.148-4.771-1.664-4.919-4.919-.058-1.265-.069-1.644-.069-4.849 0-3.204.012-3.584.069-4.849.149-3.226 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Countdown Section -->
+        <section class="relative py-24 px-4 bg-fixed bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=2000&auto=format&fit=crop');">
+            <div class="absolute inset-0 bg-black/50"></div>
+            <div class="relative z-10 text-center text-white max-w-3xl mx-auto">
+                <p class="text-sm tracking-[0.2em] mb-2 uppercase">Hitungan Mundur</p>
+                <h2 class="text-4xl md:text-5xl font-script text-gold mb-8">Hari Bahagia Kami</h2>
+
+                <div class="flex flex-wrap justify-center gap-4 mb-8">
+                    <!-- Timer Boxes -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-4 w-20 md:w-24">
+                        <span class="block text-2xl md:text-3xl font-bold">180</span>
+                        <span class="text-xs">Hari</span>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-4 w-20 md:w-24">
+                        <span class="block text-2xl md:text-3xl font-bold">7</span>
+                        <span class="text-xs">Jam</span>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-4 w-20 md:w-24">
+                        <span class="block text-2xl md:text-3xl font-bold">26</span>
+                        <span class="text-xs">Menit</span>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-xl p-4 w-20 md:w-24">
+                        <span class="block text-2xl md:text-3xl font-bold">11</span>
+                        <span class="text-xs">Detik</span>
+                    </div>
+                </div>
+
+                <button class="px-6 py-2 bg-white/20 hover:bg-gold hover:text-white border border-white rounded-lg transition-all text-sm backdrop-blur-sm">
+                    <span class="flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        Simpan di Kalender
+                    </span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. Events Section -->
+        <section id="event" class="py-20 px-4 bg-primary text-white relative overflow-hidden">
+             <!-- Decorative Circles -->
+             <div class="absolute top-0 right-0 w-64 h-64 bg-gold/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+             <div class="absolute bottom-0 left-0 w-64 h-64 bg-gold/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2"></div>
+
+            <div class="max-w-5xl mx-auto text-center relative z-10">
+                <h2 class="text-3xl font-serif mb-1">AKAD & RESEPSI</h2>
+                <h3 class="text-5xl font-script text-gold mb-6">Pernikahan</h3>
+                
+                <p class="max-w-2xl mx-auto text-sm italic opacity-80 mb-12">
+                    "Cintaku kepadamu telah mewaktu. Syair ini juga akan mewaktu. Yang jelas usianya akan lebih panjang dari usiaku dan usiamu."
+                    <br><span class="font-bold not-italic mt-2 block">- W.S. Rendra</span>
+                </p>
+
+                <div class="grid md:grid-cols-2 gap-8">
+                    <!-- Akad Card -->
+                    <div class="bg-secondary/30 border border-gold/30 rounded-3xl p-8 relative overflow-hidden group hover:bg-secondary/50 transition-colors">
+                        <div class="absolute -top-10 -right-10 w-32 h-32 bg-gold/20 rounded-full blur-2xl"></div>
+                        
+                        <div class="w-full h-48 rounded-t-full overflow-hidden mb-6 border-b-2 border-gold mx-auto max-w-xs">
+                             <img src="https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover">
+                        </div>
+                        
+                        <h3 class="text-4xl font-serif text-gold mb-2">AKAD</h3>
+                        <p id="akad-date-display" class="text-xl font-medium">Senin, 31 Agustus 2026</p>
+                        <div class="h-px w-12 bg-white/30 mx-auto my-4"></div>
+                        <p id="akad-time-display" class="mb-2">Pukul: 09.00 WIB - Selesai</p>
+                        <p id="venue-name-display" class="text-sm opacity-80 mb-6">Jalan Ahmad Yani No 387</p>
+                        
+                        <a id="map-link-akad" href="#" class="inline-flex items-center gap-2 px-5 py-2 bg-white text-primary rounded-full text-sm font-bold hover:bg-gold hover:text-white transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            Buka Peta
+                        </a>
+                    </div>
+
+                    <!-- Resepsi Card -->
+                    <div class="bg-secondary/30 border border-gold/30 rounded-3xl p-8 relative overflow-hidden group hover:bg-secondary/50 transition-colors">
+                        <div class="absolute -top-10 -left-10 w-32 h-32 bg-gold/20 rounded-full blur-2xl"></div>
+                        
+                        <div class="w-full h-48 rounded-t-full overflow-hidden mb-6 border-b-2 border-gold mx-auto max-w-xs">
+                             <img src="https://images.unsplash.com/photo-1511285560982-1351cdeb9821?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover">
+                        </div>
+                        
+                        <h3 class="text-4xl font-serif text-gold mb-2">RESEPSI</h3>
+                        <p id="resepsi-date-display" class="text-xl font-medium">Senin, 31 Agustus 2026</p>
+                        <div class="h-px w-12 bg-white/30 mx-auto my-4"></div>
+                        <p id="resepsi-time-display" class="mb-2">Pukul: 10.00 WIB - Selesai</p>
+                        <p id="venue-address-display" class="text-sm opacity-80 mb-6">Jalan Ahmad Yani No 387</p>
+                        
+                        <a id="map-link" href="#" class="inline-flex items-center gap-2 px-5 py-2 bg-white text-primary rounded-full text-sm font-bold hover:bg-gold hover:text-white transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                            Buka Peta
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Live Streaming Section -->
+        <section class="py-20 px-4 bg-gray-100 text-gray-800 relative">
+             <div class="absolute inset-0 z-0 opacity-10 bg-[url('https://images.unsplash.com/photo-1511285560982-1351cdeb9821?auto=format&fit=crop&q=80&w=2000')] bg-cover bg-center"></div>
+             
+             <div class="max-w-4xl mx-auto text-center relative z-10">
+                 <h2 class="text-4xl font-script text-gold mb-4">Live Streaming</h2>
+                 <p class="max-w-lg mx-auto text-sm text-gray-600 mb-8">
+                     Momen kebahagiaan prosesi Pernikahan akan kami tayangkan secara virtual melalui Instagram Live.
+                 </p>
+                 
+                 <a href="#" class="inline-flex items-center gap-2 px-6 py-3 bg-primary text-white rounded-lg shadow-lg hover:bg-gold transition-colors">
+                     <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.072 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.069-4.85.069-3.204 0-3.584-.012-4.849-.069-3.226-.148-4.771-1.664-4.919-4.919-.058-1.265-.069-1.644-.069-4.849 0-3.204.012-3.584.069-4.849.149-3.226 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+                     Join Streaming
+                 </a>
+             </div>
+        </section>
+
+        <!-- RSVP & Gift Section (Simplified) -->
+        <section id="rsvp" class="py-20 px-4 bg-white">
+            <div class="max-w-md mx-auto">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl font-serif text-primary">RSVP & Gift</h2>
+                    <p class="text-sm text-gray-500 mt-2">Konfirmasi kehadiran & tanda kasih</p>
+                </div>
+                
+                <!-- Gift Bank -->
+                <div id="gift" class="mb-12 p-6 bg-gray-50 rounded-2xl border border-gray-200">
+                     <div class="flex justify-between items-center mb-4">
+                        <span class="font-bold text-lg text-primary" data-gift-bank>BCA</span>
+                        <span class="text-xs text-gray-400">Bank Transfer</span>
+                    </div>
+                    <p class="text-2xl font-mono tracking-wider text-gray-800 mb-1" data-gift-account-number>123 456 7890</p>
+                    <p class="text-sm text-gray-500 mb-4" data-gift-account-name>a.n MEMPELAI</p>
+                    <button class="w-full py-2 bg-white border border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition-colors text-sm">
+                        Salin No. Rekening
+                    </button>
+                </div>
+
+                <!-- RSVP Form -->
+                <form id="rsvp-form" class="space-y-4">
+                    <input type="text" name="guest_name" placeholder="Nama Lengkap" required class="w-full px-4 py-3 bg-gray-50 border-b-2 border-gray-200 focus:border-primary outline-none transition-colors">
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <label class="flex items-center space-x-2 cursor-pointer p-3 border rounded hover:border-primary">
+                            <input type="radio" name="attendance" value="hadir" class="text-primary" required>
+                            <span class="text-sm">Hadir</span>
+                        </label>
+                        <label class="flex items-center space-x-2 cursor-pointer p-3 border rounded hover:border-red-400">
+                            <input type="radio" name="attendance" value="tidak" class="text-red-500">
+                            <span class="text-sm">Maaf, Tidak</span>
+                        </label>
+                    </div>
+
+                    <select name="total_guest" class="w-full px-4 py-3 bg-gray-50 border-b-2 border-gray-200 focus:border-primary outline-none">
+                        <option value="1">1 Orang</option>
+                        <option value="2">2 Orang</option>
+                    </select>
+
+                    <button type="submit" class="w-full py-3 bg-primary text-white font-bold rounded-lg shadow-lg hover:bg-gold transition-colors">
+                        Kirim Konfirmasi
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-8 bg-primary text-white text-center">
+             <h2 id="footer-names" class="text-2xl font-script text-gold">Dika & Zahra</h2>
+             <p class="text-[10px] opacity-60 mt-4">&copy; 2026 Luxury Invitation Series</p>
+        </footer>
+
+    </main>
+
+    <!-- Scripts -->
+    <script src="/js/main.js"></script>
+    <script>
+        // Additional Logic for Luxury Template Specifics if needed
+        // e.g., Update additional image elements if main.js doesn't cover them
+        
+        // We need to override or extend populateUI slightly because main.js might not target our specific cover images IDs if they differ, 
+        // but I matched IDs like 'groom-img' etc. 
+        // However, I have groom-img-cover and bride-img-cover which are new.
+        
+        const originalPopulateUI = populateUI;
+        populateUI = function(data) {
+            // Call original
+            originalPopulateUI(data);
+            
+            // Custom Luxury updates
+            const els = {
+                groomImgCover: document.getElementById('groom-img-cover'),
+                brideImgCover: document.getElementById('bride-img-cover'),
+                mainNames: document.getElementById('main-names'),
+                weddingDateMain: document.getElementById('wedding-date-main'),
+                mapLinkAkad: document.getElementById('map-link-akad'),
+            };
+
+            if (data.groom_image && els.groomImgCover) els.groomImgCover.src = data.groom_image;
+            if (data.bride_image && els.brideImgCover) els.brideImgCover.src = data.bride_image;
+            
+            if (els.mainNames) els.mainNames.textContent = `${data.groom_name} & ${data.bride_name}`;
+            
+            if (els.mapLinkAkad) {
+                if (data.maps_url) {
+                    els.mapLinkAkad.href = data.maps_url;
+                } else if (data.venue_address) {
+                    const query = encodeURIComponent(data.venue_address);
+                    els.mapLinkAkad.href = `https://www.google.com/maps/search/?api=1&query=${query}`;
+                }
+            }
+
+            if (els.weddingDateMain && data.wedding_date) {
+                 // Format: 31 . 08 . 2026
+                 const d = new Date(data.wedding_date);
+                 const day = String(d.getDate()).padStart(2, '0');
+                 const month = String(d.getMonth() + 1).padStart(2, '0');
+                 const year = d.getFullYear();
+                 els.weddingDateMain.textContent = `${day} . ${month} . ${year}`;
+            }
+        }
+    </script>
+</body>
+</html>
