@@ -3,12 +3,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const slug = getSlugFromUrl();
     fetchInvitationData(slug);
     setupEventListeners();
+    maybeShowNavDirectly();
 });
 
 // 1. Get Slug from URL
 function getSlugFromUrl() {
     const path = window.location.pathname.substring(1); // remove leading slash
     return path || 'romeo-juliet'; // Default for demo if root
+}
+
+// Jika halaman demo (tidak ada cover), langsung tampilkan navbar
+function maybeShowNavDirectly() {
+    const cover = document.getElementById('cover');
+    const bottomNav = document.getElementById('bottom-nav');
+    if (!cover && bottomNav) {
+        bottomNav.style.opacity = '1';
+        bottomNav.style.pointerEvents = 'auto';
+    }
 }
 
 // Data dummy untuk halaman demo
@@ -196,7 +207,10 @@ function openInvitation() {
 
         // Tampilkan bottom nav (simple & luxury)
         const bottomNav = document.getElementById('bottom-nav');
-        if (bottomNav) bottomNav.classList.remove('hidden');
+        if (bottomNav) {
+            bottomNav.style.opacity = '1';
+            bottomNav.style.pointerEvents = 'auto';
+        }
 
         // Play music if exists
         if(audio && audio.src) {
