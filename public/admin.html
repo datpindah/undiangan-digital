@@ -33,6 +33,69 @@
             border: none;
             display: block;
         }
+
+        /* ── MOBILE RESPONSIVE ── */
+        @media (max-width: 1023px) {
+            #desktopSidebar { display: none !important; }
+            #mobileSidebar  { display: flex !important; }
+
+            #editorPanel { flex-direction: column !important; }
+
+            #previewArea {
+                flex: none !important;
+                padding: 16px !important;
+                padding-bottom: 80px !important; /* room for mobileEditBar */
+            }
+
+            /* Shrink phone frame on small screens */
+            .phone-frame {
+                width: 280px;
+                min-height: 520px;
+            }
+            .phone-frame iframe { height: 600px; }
+
+            #toolsPanel {
+                position: fixed !important;
+                bottom: 0; left: 0; right: 0;
+                width: 100% !important;
+                min-width: 0 !important;
+                height: 70vh;
+                border-radius: 20px 20px 0 0;
+                transform: translateY(100%);
+                transition: transform 0.3s ease;
+                z-index: 100;
+                overflow-y: auto;
+                border-left: none !important;
+                box-shadow: 0 -4px 24px rgba(0,0,0,.12);
+            }
+            #toolsPanel.open { transform: translateY(0); }
+
+            #toolsOverlay {
+                display: none;
+                position: fixed; inset: 0;
+                background: rgba(0,0,0,0.35);
+                z-index: 99;
+            }
+            #toolsOverlay.open { display: block; }
+
+            #mobileEditBar { display: flex !important; }
+        }
+
+        @media (min-width: 1024px) {
+            #mobileSidebar  { display: none !important; }
+            #desktopSidebar { display: flex !important; }
+            #mobileEditBar  { display: none !important; }
+            #toolsOverlay   { display: none !important; }
+        }
+
+        /* Bottom sheet handle bar */
+        .sheet-handle {
+            width: 40px; height: 4px;
+            background: #d1d5db;
+            border-radius: 2px;
+            margin: 10px auto 6px;
+            flex-shrink: 0;
+        }
     </style>
 </head>
 <body class="bg-gray-100 min-h-screen font-sans">
@@ -68,6 +131,9 @@
         </div>
     </div>
 </div>
+
+<!-- Bottom sheet overlay (mobile) -->
+<div id="toolsOverlay" onclick="closeToolsPanel()"></div>
 
 <!-- ══════════════════════════════════════════
      LOGIN
@@ -152,10 +218,23 @@
         </div>
     </nav>
 
-    <div class="flex flex-1 overflow-hidden" style="height: calc(100vh - 57px)">
+    <div class="flex flex-col flex-1 overflow-hidden" style="height: calc(100vh - 57px)">
+
+        <!-- ── Mobile sidebar (top bar, hidden on desktop) ── -->
+        <div id="mobileSidebar" class="hidden bg-white border-b border-gray-100 px-3 py-2 items-center gap-2 flex-shrink-0">
+            <select id="mobileInvSelect" class="flex-1 px-3 py-2 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none bg-white text-gray-700">
+                <option value="">— Pilih undangan —</option>
+            </select>
+            <button id="mobileCreateBtn" onclick="showState('create')" class="flex-shrink-0 p-2.5 bg-primary text-white rounded-xl hover:bg-accent transition" title="Buat Undangan Baru">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            </button>
+        </div>
+
+        <!-- Inner flex row (desktop layout) -->
+        <div class="flex flex-1 overflow-hidden">
 
         <!-- ── Sidebar ── -->
-        <aside class="w-64 bg-white border-r border-gray-100 flex flex-col flex-shrink-0 overflow-hidden">
+        <aside id="desktopSidebar" class="w-64 bg-white border-r border-gray-100 flex-col flex-shrink-0 overflow-hidden">
             <div class="p-4 border-b border-gray-100 flex items-center justify-between">
                 <h2 class="text-sm font-semibold text-gray-700">Undangan Saya</h2>
                 <button id="refreshInvitations" class="text-gray-400 hover:text-primary transition" title="Refresh">
@@ -246,7 +325,7 @@
             <div id="editorPanel" class="hidden" style="display:none; height:100%; flex-direction:row;">
 
                 <!-- Preview area -->
-                <div style="flex:1; display:flex; flex-direction:column; align-items:center; overflow-y:auto; padding:24px; background:#f3f4f6; min-width:0;">
+                <div id="previewArea" style="flex:1; display:flex; flex-direction:column; align-items:center; overflow-y:auto; padding:24px; background:#f3f4f6; min-width:0;">
                     <!-- Toolbar atas preview -->
                     <div style="width:100%; max-width:340px; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between;">
                         <div>
@@ -264,10 +343,28 @@
                         <iframe id="previewIframe" src="" title="Preview Undangan"></iframe>
                     </div>
                     <p style="font-size:11px; color:#9ca3af; margin-top:12px;">Preview langsung</p>
+
+                    <!-- Mobile: tombol buka bottom sheet -->
+                    <div id="mobileEditBar" class="hidden sticky bottom-0 left-0 right-0 bg-white border-t border-gray-100 p-3" style="width:100%; margin-top:16px;">
+                        <button onclick="openToolsPanel()" class="w-full py-3 bg-primary text-white rounded-xl text-sm font-medium flex items-center justify-center gap-2">
+                            ✏️ Edit Undangan
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Tools panel (kanan) -->
-                <div style="width:300px; min-width:300px; background:white; border-left:1px solid #f3f4f6; display:flex; flex-direction:column; overflow:hidden; flex-shrink:0;">
+                <!-- Tools panel (kanan desktop / bottom sheet mobile) -->
+                <div id="toolsPanel" style="width:300px; min-width:300px; background:white; border-left:1px solid #f3f4f6; display:flex; flex-direction:column; overflow:hidden; flex-shrink:0;">
+
+                    <!-- Bottom sheet handle (mobile only) -->
+                    <div class="lg:hidden">
+                        <div class="sheet-handle"></div>
+                        <div class="flex items-center justify-between px-4 pb-2">
+                            <span class="text-sm font-semibold text-gray-700">Edit Undangan</span>
+                            <button onclick="closeToolsPanel()" class="text-gray-400 hover:text-gray-600 p-1">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </button>
+                        </div>
+                    </div>
 
                     <!-- Tool tabs -->
                     <div class="flex gap-1 p-2 bg-gray-50 border-b border-gray-100">
@@ -404,9 +501,10 @@
             </div>
 
         </main>
-    </div>
+        </div><!-- end inner flex row -->
+    </div><!-- end outer flex column -->
 </section>
 
-<script src="/js/admin.js?v=3"></script>
+<script src="/js/admin.js?v=4"></script>
 </body>
 </html>

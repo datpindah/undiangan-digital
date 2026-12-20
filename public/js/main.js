@@ -89,7 +89,9 @@ async function fetchInvitationData(slug) {
         return;
     }
     try {
-        const response = await fetch(`/api/invitations/${slug}`);
+        const response = await fetch(`/api/invitations/${slug}`, {
+            headers: { 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+        });
         if (!response.ok) throw new Error('Not found');
         const data = await response.json();
         populateUI(data);

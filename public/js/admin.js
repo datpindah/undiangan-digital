@@ -157,6 +157,14 @@ document.getElementById('registerBtn')?.addEventListener('click', async () => {
 document.getElementById('logoutBtn')?.addEventListener('click', () => clearToken())
 document.getElementById('refreshInvitations')?.addEventListener('click', () => loadMyInvitations())
 
+// Mobile select: pick invitation
+document.getElementById('mobileInvSelect')?.addEventListener('change', function () {
+    const id  = parseInt(this.value)
+    const inv = myInvitations.find(i => i.id === id)
+    if (inv) selectInvitation(inv)
+    else     showState('empty')
+})
+
 // ─── CREATE PANEL ────────────────────────────
 document.getElementById('showCreateBtn')?.addEventListener('click', () => showState('create'))
 document.getElementById('closeCreateBtn')?.addEventListener('click', () => showState(currentInv ? 'editor' : 'empty'))
@@ -210,6 +218,17 @@ function renderSidebar() {
                 </div>
                 <span class="text-xs px-1.5 py-0.5 rounded-full ${inv.template === 'luxury-1' ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-600'} flex-shrink-0">${inv.template === 'luxury-1' ? 'L' : 'S'}</span>
             </li>`).join('')
+
+    // Also populate mobile select
+    const sel = document.getElementById('mobileInvSelect')
+    if (sel) {
+        const prev = sel.value
+        sel.innerHTML = `<option value="">— Pilih undangan —</option>` +
+            myInvitations.map(inv =>
+                `<option value="${inv.id}" ${currentInv?.id === inv.id ? 'selected' : ''}>${inv.groom_name} & ${inv.bride_name}</option>`
+            ).join('')
+        if (prev && !currentInv) sel.value = ''
+    }
 }
 
 // ─── SELECT INVITATION ───────────────────────
@@ -540,3 +559,15 @@ document.getElementById('deleteInvBtn')?.addEventListener('click', () => {
 
 // ─── START ───────────────────────────────────
 init()
+
+// ─── BOTTOM SHEET (mobile) ───────────────────
+function openToolsPanel() {
+    document.getElementById('toolsPanel')?.classList.add('open')
+    document.getElementById('toolsOverlay')?.classList.add('open')
+    document.body.style.overflow = 'hidden'
+}
+function closeToolsPanel() {
+    document.getElementById('toolsPanel')?.classList.remove('open')
+    document.getElementById('toolsOverlay')?.classList.remove('open')
+    document.body.style.overflow = ''
+}
