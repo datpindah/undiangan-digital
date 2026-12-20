@@ -13,39 +13,121 @@
                         primary: '#4A6FA5',
                         accent: '#6B8EB5',
                         soft: '#B8C9E0',
-                    }
+                    },
+                    fontFamily: {
+                        script: ['"Great Vibes"', 'cursive'],
+                        sans:   ['"Montserrat"', 'sans-serif'],
+                    },
                 }
             }
         }
     </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 </head>
-<body class="bg-gray-100 min-h-screen">
+<body class="bg-gray-100 min-h-screen font-sans">
 
-    <!-- Login Section -->
-    <section id="loginSection" class="flex items-center justify-center min-h-screen">
-        <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md">
-            <h1 class="text-2xl font-bold text-center text-primary mb-6">Admin Login</h1>
-            <div id="loginError" class="hidden bg-red-100 text-red-600 p-3 rounded mb-4 text-sm text-center">Login gagal. Cek email/password.</div>
-            <div class="space-y-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                    <input type="email" id="emailInput" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary outline-none">
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
-                    <input type="password" id="passwordInput" class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary outline-none">
-                </div>
-                <button id="loginBtn" class="w-full py-2 bg-primary text-white rounded-lg hover:bg-accent transition">Masuk</button>
+    <!-- Login / Register Section -->
+    <section id="loginSection" class="flex items-center justify-center min-h-screen bg-gray-50 px-4">
+        <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+
+            <!-- Header -->
+            <div class="bg-primary px-8 pt-8 pb-6 text-center text-white">
+                <a href="/" class="text-3xl font-script">Undiangan</a>
+                <p class="text-sm text-blue-200 mt-1">Undangan Pernikahan Digital</p>
             </div>
-            <p class="text-center text-sm text-gray-500 mt-4">Belum punya akun? <a href="#" class="text-primary underline">Daftar</a> (Disabled)</p>
+
+            <!-- Tab switcher -->
+            <div class="flex border-b border-gray-100">
+                <button id="tabLoginBtn"
+                    class="flex-1 py-3 text-sm font-semibold text-primary border-b-2 border-primary transition"
+                    onclick="showTab('login')">
+                    Masuk
+                </button>
+                <button id="tabRegisterBtn"
+                    class="flex-1 py-3 text-sm font-semibold text-gray-400 border-b-2 border-transparent transition"
+                    onclick="showTab('register')">
+                    Daftar
+                </button>
+            </div>
+
+            <div class="p-8">
+
+                <!-- Alert box -->
+                <div id="authAlert" class="hidden mb-4 p-3 rounded-lg text-sm text-center"></div>
+
+                <!-- LOGIN FORM -->
+                <div id="loginForm">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1 uppercase tracking-wide">Email</label>
+                            <input type="email" id="emailInput" placeholder="email@kamu.com"
+                                class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1 uppercase tracking-wide">Password</label>
+                            <input type="password" id="passwordInput" placeholder="••••••••"
+                                class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none text-sm">
+                        </div>
+                        <button id="loginBtn"
+                            class="w-full py-2.5 bg-primary text-white rounded-lg hover:bg-accent transition text-sm font-semibold">
+                            Masuk
+                        </button>
+                    </div>
+                    <p class="text-center text-xs text-gray-400 mt-4">
+                        Belum punya akun?
+                        <button onclick="showTab('register')" class="text-primary font-semibold hover:underline">Daftar gratis</button>
+                    </p>
+                </div>
+
+                <!-- REGISTER FORM -->
+                <div id="registerForm" class="hidden">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1 uppercase tracking-wide">Nama Lengkap</label>
+                            <input type="text" id="regNameInput" placeholder="Nama kamu"
+                                class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1 uppercase tracking-wide">Email</label>
+                            <input type="email" id="regEmailInput" placeholder="email@kamu.com"
+                                class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1 uppercase tracking-wide">Password</label>
+                            <input type="password" id="regPasswordInput" placeholder="Min. 6 karakter"
+                                class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1 uppercase tracking-wide">Konfirmasi Password</label>
+                            <input type="password" id="regPasswordConfirm" placeholder="Ulangi password"
+                                class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none text-sm">
+                        </div>
+                        <button id="registerBtn"
+                            class="w-full py-2.5 bg-primary text-white rounded-lg hover:bg-accent transition text-sm font-semibold">
+                            Buat Akun
+                        </button>
+                    </div>
+                    <p class="text-center text-xs text-gray-400 mt-4">
+                        Sudah punya akun?
+                        <button onclick="showTab('login')" class="text-primary font-semibold hover:underline">Masuk</button>
+                    </p>
+                </div>
+
+            </div>
         </div>
     </section>
 
     <!-- Dashboard Section -->
     <section id="dashboard" class="hidden min-h-screen flex flex-col">
         <nav class="bg-white shadow-md p-4 flex justify-between items-center">
-            <h1 class="text-xl font-bold text-primary">Admin Dashboard</h1>
-            <button id="logoutBtn" class="px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded">Logout</button>
+            <div class="flex items-center gap-3">
+                <a href="/" class="text-xl font-script text-primary">Undiangan</a>
+                <span class="text-gray-300">|</span>
+                <span id="userNameDisplay" class="text-sm text-gray-500"></span>
+            </div>
+            <button id="logoutBtn" class="px-4 py-2 text-sm text-red-500 hover:bg-red-50 rounded-lg transition">Keluar</button>
         </nav>
 
         <div class="flex-1 container mx-auto p-6 grid grid-cols-1 lg:grid-cols-4 gap-6">

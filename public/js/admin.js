@@ -1,57 +1,101 @@
 let token = null
 let myInvitations = []
 
-const loginSection = document.getElementById('loginSection')
-const dashboard = document.getElementById('dashboard')
-const loginBtn = document.getElementById('loginBtn')
-const logoutBtn = document.getElementById('logoutBtn')
-const emailInput = document.getElementById('emailInput')
-const passwordInput = document.getElementById('passwordInput')
-const loginError = document.getElementById('loginError')
+const loginSection      = document.getElementById('loginSection')
+const dashboard         = document.getElementById('dashboard')
+const loginBtn          = document.getElementById('loginBtn')
+const registerBtn       = document.getElementById('registerBtn')
+const logoutBtn         = document.getElementById('logoutBtn')
+const emailInput        = document.getElementById('emailInput')
+const passwordInput     = document.getElementById('passwordInput')
+const regNameInput      = document.getElementById('regNameInput')
+const regEmailInput     = document.getElementById('regEmailInput')
+const regPasswordInput  = document.getElementById('regPasswordInput')
+const regPasswordConfirm = document.getElementById('regPasswordConfirm')
+const authAlert         = document.getElementById('authAlert')
+const userNameDisplay   = document.getElementById('userNameDisplay')
 
-const refreshInvitationsBtn = document.getElementById('refreshInvitations')
-const invitationList = document.getElementById('invitationList')
-
-const createInvitationForm = document.getElementById('createInvitationForm')
-const editInvitationForm = document.getElementById('editInvitationForm')
-const editInvitationSelect = document.getElementById('editInvitationSelect')
+const refreshInvitationsBtn  = document.getElementById('refreshInvitations')
+const invitationList         = document.getElementById('invitationList')
+const createInvitationForm   = document.getElementById('createInvitationForm')
+const editInvitationForm     = document.getElementById('editInvitationForm')
+const editInvitationSelect   = document.getElementById('editInvitationSelect')
 const galleryInvitationSelect = document.getElementById('galleryInvitationSelect')
-const rsvpInvitationSelect = document.getElementById('rsvpInvitationSelect')
-const uploadForm = document.getElementById('uploadForm')
-const imageInput = document.getElementById('imageInput')
-const galleryList = document.getElementById('galleryList')
-const loadRsvpBtn = document.getElementById('loadRsvpBtn')
-const rsvpTableBody = document.getElementById('rsvpTableBody')
-const guestInvitationSelect = document.getElementById('guestInvitationSelect')
-const guestNameInput = document.getElementById('guestNameInput')
-const addGuestBtn = document.getElementById('addGuestBtn')
-const guestList = document.getElementById('guestList')
+const rsvpInvitationSelect   = document.getElementById('rsvpInvitationSelect')
+const uploadForm             = document.getElementById('uploadForm')
+const imageInput             = document.getElementById('imageInput')
+const galleryList            = document.getElementById('galleryList')
+const loadRsvpBtn            = document.getElementById('loadRsvpBtn')
+const rsvpTableBody          = document.getElementById('rsvpTableBody')
+const guestInvitationSelect  = document.getElementById('guestInvitationSelect')
+const guestNameInput         = document.getElementById('guestNameInput')
+const addGuestBtn            = document.getElementById('addGuestBtn')
+const guestList              = document.getElementById('guestList')
+const uploadBulkGuestBtn     = document.getElementById('uploadBulkGuestBtn')
+const bulkGuestInput         = document.getElementById('bulkGuestInput')
+const uploadGroomPhotoBtn    = document.getElementById('uploadGroomPhotoBtn')
+const groomPhotoInput        = document.getElementById('groomPhotoInput')
+const uploadBridePhotoBtn    = document.getElementById('uploadBridePhotoBtn')
+const bridePhotoInput        = document.getElementById('bridePhotoInput')
+const uploadMusicBtn         = document.getElementById('uploadMusicBtn')
+const musicInput             = document.getElementById('musicInput')
+const exportGuestBtn         = document.getElementById('exportGuestBtn')
 
-const uploadBulkGuestBtn = document.getElementById('uploadBulkGuestBtn')
-const bulkGuestInput = document.getElementById('bulkGuestInput')
-const uploadGroomPhotoBtn = document.getElementById('uploadGroomPhotoBtn')
-const groomPhotoInput = document.getElementById('groomPhotoInput')
-const uploadBridePhotoBtn = document.getElementById('uploadBridePhotoBtn')
-const bridePhotoInput = document.getElementById('bridePhotoInput')
-const uploadMusicBtn = document.getElementById('uploadMusicBtn')
-const musicInput = document.getElementById('musicInput')
-const exportGuestBtn = document.getElementById('exportGuestBtn')
+// ── Tab switcher ──────────────────────────────────────────────
+function showTab(tab) {
+  const loginForm    = document.getElementById('loginForm')
+  const registerForm = document.getElementById('registerForm')
+  const tabLoginBtn  = document.getElementById('tabLoginBtn')
+  const tabRegBtn    = document.getElementById('tabRegisterBtn')
+  authAlert.classList.add('hidden')
 
-function setToken(t) {
+  if (tab === 'login') {
+    loginForm.classList.remove('hidden')
+    registerForm.classList.add('hidden')
+    tabLoginBtn.classList.add('text-primary', 'border-primary')
+    tabLoginBtn.classList.remove('text-gray-400', 'border-transparent')
+    tabRegBtn.classList.add('text-gray-400', 'border-transparent')
+    tabRegBtn.classList.remove('text-primary', 'border-primary')
+  } else {
+    loginForm.classList.add('hidden')
+    registerForm.classList.remove('hidden')
+    tabRegBtn.classList.add('text-primary', 'border-primary')
+    tabRegBtn.classList.remove('text-gray-400', 'border-transparent')
+    tabLoginBtn.classList.add('text-gray-400', 'border-transparent')
+    tabLoginBtn.classList.remove('text-primary', 'border-primary')
+  }
+}
+
+function showAlert(message, type = 'error') {
+  authAlert.textContent = message
+  authAlert.className = `mb-4 p-3 rounded-lg text-sm text-center ${
+    type === 'error' ? 'bg-red-50 text-red-600' : 'bg-green-50 text-green-600'
+  }`
+  authAlert.classList.remove('hidden')
+}
+
+// ── Auth ──────────────────────────────────────────────────────
+function setToken(t, userName) {
   token = t
   localStorage.setItem('token', t)
+  if (userName) {
+    localStorage.setItem('userName', userName)
+    userNameDisplay.textContent = `Halo, ${userName} 👋`
+  } else {
+    const saved = localStorage.getItem('userName')
+    if (saved) userNameDisplay.textContent = `Halo, ${saved} 👋`
+  }
   loginSection.classList.add('hidden')
   dashboard.classList.remove('hidden')
-  logoutBtn.classList.remove('hidden')
   loadMyInvitations()
 }
 
 function clearToken() {
   token = null
   localStorage.removeItem('token')
+  localStorage.removeItem('userName')
   loginSection.classList.remove('hidden')
   dashboard.classList.add('hidden')
-  logoutBtn.classList.add('hidden')
 }
 
 function init() {
@@ -60,30 +104,77 @@ function init() {
 }
 
 loginBtn.addEventListener('click', async () => {
-  loginError.classList.add('hidden')
-  const email = emailInput.value.trim()
+  const email    = emailInput.value.trim()
   const password = passwordInput.value.trim()
-  if (!email || !password) return
+  if (!email || !password) return showAlert('Email dan password wajib diisi.')
+
+  loginBtn.textContent = 'Memproses...'
+  loginBtn.disabled = true
+
   try {
-    const res = await fetch('/api/auth/login', {
+    const res  = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email, password })
     })
     const data = await res.json()
     if (res.ok && data.token) {
-      setToken(data.token)
+      setToken(data.token, data.user?.name)
     } else {
-      loginError.classList.remove('hidden')
+      showAlert(data.message || 'Email atau password salah.')
     }
   } catch {
-    loginError.classList.remove('hidden')
+    showAlert('Koneksi bermasalah. Coba lagi.')
+  } finally {
+    loginBtn.textContent = 'Masuk'
+    loginBtn.disabled = false
   }
 })
 
-logoutBtn.addEventListener('click', () => {
-  clearToken()
+// Enter key untuk login
+passwordInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') loginBtn.click()
 })
+
+registerBtn.addEventListener('click', async () => {
+  const name     = regNameInput.value.trim()
+  const email    = regEmailInput.value.trim()
+  const password = regPasswordInput.value.trim()
+  const confirm  = regPasswordConfirm.value.trim()
+
+  if (!name || !email || !password || !confirm) return showAlert('Semua kolom wajib diisi.')
+  if (password.length < 6) return showAlert('Password minimal 6 karakter.')
+  if (password !== confirm) return showAlert('Konfirmasi password tidak cocok.')
+
+  registerBtn.textContent = 'Memproses...'
+  registerBtn.disabled = true
+
+  try {
+    const res  = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, email, password })
+    })
+    const data = await res.json()
+    if (res.ok) {
+      showAlert('Akun berhasil dibuat! Silakan masuk.', 'success')
+      regNameInput.value = ''
+      regEmailInput.value = ''
+      regPasswordInput.value = ''
+      regPasswordConfirm.value = ''
+      setTimeout(() => showTab('login'), 1500)
+    } else {
+      showAlert(data.message || 'Gagal membuat akun.')
+    }
+  } catch {
+    showAlert('Koneksi bermasalah. Coba lagi.')
+  } finally {
+    registerBtn.textContent = 'Buat Akun'
+    registerBtn.disabled = false
+  }
+})
+
+logoutBtn.addEventListener('click', () => clearToken())
 
 refreshInvitationsBtn.addEventListener('click', () => loadMyInvitations())
 
