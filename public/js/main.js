@@ -11,8 +11,38 @@ function getSlugFromUrl() {
     return path || 'romeo-juliet'; // Default for demo if root
 }
 
+// Data dummy untuk halaman demo
+const DEMO_DATA = {
+    id: 0,
+    slug: '',
+    groom_name: 'Raka',
+    bride_name: 'Nadia',
+    wedding_date: '2025-09-20',
+    akad_time: '08:00',
+    resepsi_time: '11:00 - 14:00',
+    venue_name: 'Gedung Serbaguna Mulia',
+    venue_address: 'Jl. Merdeka No. 1, Jakarta Pusat',
+    primary_color: '#4A6FA5',
+    groom_parents_text: 'Putra dari Bpk. Santoso & Ibu Rahayu',
+    bride_parents_text: 'Putri dari Bpk. Hendra & Ibu Sari',
+    gift_bank: 'BCA',
+    gift_account_name: 'Raka & Nadia',
+    gift_account_number: '1234567890',
+    maps_url: 'https://maps.google.com',
+    groom_image: null,
+    bride_image: null,
+    music_url: null,
+    gallery: [],
+};
+
 // 2. Fetch Data
 async function fetchInvitationData(slug) {
+    // Mode demo — pakai data dummy, skip API
+    if (slug === 'demo-simple' || slug === 'demo-luxury') {
+        populateUI({ ...DEMO_DATA, slug });
+        return;
+    }
+
     try {
         const response = await fetch(`/api/invitations/${slug}`);
         if (!response.ok) throw new Error('Invitation not found');
@@ -21,7 +51,6 @@ async function fetchInvitationData(slug) {
         populateUI(data);
     } catch (error) {
         console.error('Error fetching data:', error);
-        // Fallback or show error
         alert('Undangan tidak ditemukan atau terjadi kesalahan.');
     }
 }
