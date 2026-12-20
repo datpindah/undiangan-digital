@@ -131,8 +131,8 @@ function init() {
     const authError   = params.get('error')
 
     if (googleToken) {
-        window.history.replaceState({}, '', '/admin')
         setToken(googleToken, decodeURIComponent(googleName || ''))
+        window.history.replaceState({}, '', '/admin')
         return
     }
     if (authError) {
