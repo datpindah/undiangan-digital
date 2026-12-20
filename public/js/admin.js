@@ -148,7 +148,7 @@ function init() {
 // ─────────────────────────────────────────────
 // LOGIN
 // ─────────────────────────────────────────────
-document.getElementById('loginBtn').addEventListener('click', async () => {
+document.getElementById('loginBtn')?.addEventListener('click', async () => {
     const email = document.getElementById('emailInput').value.trim()
     const pass  = document.getElementById('passwordInput').value.trim()
     if (!email || !pass) return showAuthAlert('Email dan password wajib diisi.')
@@ -164,9 +164,9 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
     finally  { setLoading(btn, false, 'Masuk') }
 })
 
-document.getElementById('passwordInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('loginBtn').click() })
+document.getElementById('passwordInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('loginBtn').click() })
 
-document.getElementById('registerBtn').addEventListener('click', async () => {
+document.getElementById('registerBtn')?.addEventListener('click', async () => {
     const name   = document.getElementById('regNameInput').value.trim()
     const email  = document.getElementById('regEmailInput').value.trim()
     const pass   = document.getElementById('regPasswordInput').value.trim()
@@ -186,8 +186,8 @@ document.getElementById('registerBtn').addEventListener('click', async () => {
     finally  { setLoading(btn, false, 'Buat Akun') }
 })
 
-document.getElementById('logoutBtn').addEventListener('click', () => clearToken())
-document.getElementById('refreshInvitations').addEventListener('click', () => loadMyInvitations())
+document.getElementById('logoutBtn')?.addEventListener('click', () => clearToken())
+document.getElementById('refreshInvitations')?.addEventListener('click', () => loadMyInvitations())
 
 // ─────────────────────────────────────────────
 // CREATE PANEL TOGGLE
@@ -195,9 +195,9 @@ document.getElementById('refreshInvitations').addEventListener('click', () => lo
 function toggleCreatePanel(show) {
     document.getElementById('createPanel').classList.toggle('hidden', !show)
 }
-document.getElementById('showCreateBtn').addEventListener('click', () => toggleCreatePanel(true))
+document.getElementById('showCreateBtn')?.addEventListener('click', () => toggleCreatePanel(true))
 document.getElementById('showCreateBtnMobile')?.addEventListener('click', () => toggleCreatePanel(true))
-document.getElementById('closeCreateBtn').addEventListener('click', () => toggleCreatePanel(false))
+document.getElementById('closeCreateBtn')?.addEventListener('click', () => toggleCreatePanel(false))
 
 // ─────────────────────────────────────────────
 // LOAD INVITATIONS
@@ -252,7 +252,7 @@ function selectInvitation(id) {
     document.getElementById('editPanel').scrollIntoView({ behavior: 'smooth' })
 }
 
-document.getElementById('editInvitationSelect').addEventListener('change', function () {
+document.getElementById('editInvitationSelect')?.addEventListener('change', function () {
     const inv = myInvitations.find(i => i.id == this.value)
     if (inv) { currentInvId = inv.id; fillEditForm(inv); renderSidebar() }
 })
@@ -260,7 +260,7 @@ document.getElementById('editInvitationSelect').addEventListener('change', funct
 // ─────────────────────────────────────────────
 // CREATE INVITATION
 // ─────────────────────────────────────────────
-document.getElementById('createInvitationForm').addEventListener('submit', async (e) => {
+document.getElementById('createInvitationForm')?.addEventListener('submit', async (e) => {
     e.preventDefault()
     const fd      = new FormData(e.target)
     const payload = {}
@@ -316,7 +316,7 @@ function fillEditForm(inv) {
 // ─────────────────────────────────────────────
 // EDIT FORM SUBMIT
 // ─────────────────────────────────────────────
-document.getElementById('editInvitationForm').addEventListener('submit', async (e) => {
+document.getElementById('editInvitationForm')?.addEventListener('submit', async (e) => {
     e.preventDefault()
     if (!currentInvId) return showToast('Pilih undangan terlebih dahulu', 'info')
     const fd      = new FormData(e.target)
@@ -361,19 +361,19 @@ function deleteInvitation(id, name) {
 // ─────────────────────────────────────────────
 // UPLOAD FOTO PREVIEW
 // ─────────────────────────────────────────────
-document.getElementById('groomPhotoInput').addEventListener('change', function () {
+document.getElementById('groomPhotoInput')?.addEventListener('change', function () {
     if (!this.files[0]) return
     const preview = document.getElementById('previewGroom')
     preview.src = URL.createObjectURL(this.files[0])
     preview.classList.remove('hidden')
 })
-document.getElementById('bridePhotoInput').addEventListener('change', function () {
+document.getElementById('bridePhotoInput')?.addEventListener('change', function () {
     if (!this.files[0]) return
     const preview = document.getElementById('previewBride')
     preview.src = URL.createObjectURL(this.files[0])
     preview.classList.remove('hidden')
 })
-document.getElementById('bulkGuestInput').addEventListener('change', function () {
+document.getElementById('bulkGuestInput')?.addEventListener('change', function () {
     document.getElementById('bulkFileName').textContent = this.files[0]?.name || 'Pilih file .xlsx'
 })
 
@@ -401,13 +401,13 @@ async function uploadPhoto(role, inputId, btnId) {
     finally  { setLoading(btn, false) }
 }
 
-document.getElementById('uploadGroomPhotoBtn').addEventListener('click', () => uploadPhoto('groom', 'groomPhotoInput', 'uploadGroomPhotoBtn'))
-document.getElementById('uploadBridePhotoBtn').addEventListener('click', () => uploadPhoto('bride', 'bridePhotoInput', 'uploadBridePhotoBtn'))
+document.getElementById('uploadGroomPhotoBtn')?.addEventListener('click', () => uploadPhoto('groom', 'groomPhotoInput', 'uploadGroomPhotoBtn'))
+document.getElementById('uploadBridePhotoBtn')?.addEventListener('click', () => uploadPhoto('bride', 'bridePhotoInput', 'uploadBridePhotoBtn'))
 
 // ─────────────────────────────────────────────
 // UPLOAD MUSIK
 // ─────────────────────────────────────────────
-document.getElementById('uploadMusicBtn').addEventListener('click', async () => {
+document.getElementById('uploadMusicBtn')?.addEventListener('click', async () => {
     if (!currentInvId) return showToast('Pilih undangan terlebih dahulu', 'info')
     const file = document.getElementById('musicInput').files[0]
     if (!file) return showToast('Pilih file musik terlebih dahulu', 'info')
@@ -432,7 +432,7 @@ document.getElementById('uploadMusicBtn').addEventListener('click', async () => 
 // ─────────────────────────────────────────────
 // GALLERY
 // ─────────────────────────────────────────────
-document.getElementById('uploadForm').addEventListener('submit', async (e) => {
+document.getElementById('uploadForm')?.addEventListener('submit', async (e) => {
     e.preventDefault()
     if (!currentInvId) return showToast('Pilih undangan terlebih dahulu', 'info')
     const file = document.getElementById('imageInput').files[0]
@@ -486,7 +486,7 @@ async function deleteGallery(id, btn) {
 // ─────────────────────────────────────────────
 // TAMU
 // ─────────────────────────────────────────────
-document.getElementById('addGuestBtn').addEventListener('click', async () => {
+document.getElementById('addGuestBtn')?.addEventListener('click', async () => {
     if (!currentInvId) return showToast('Pilih undangan terlebih dahulu', 'info')
     const name = document.getElementById('guestNameInput').value.trim()
     if (!name) return showToast('Masukkan nama tamu', 'info')
@@ -500,9 +500,9 @@ document.getElementById('addGuestBtn').addEventListener('click', async () => {
     } catch { showToast('Koneksi bermasalah', 'error') }
 })
 
-document.getElementById('guestNameInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('addGuestBtn').click() })
+document.getElementById('guestNameInput')?.addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('addGuestBtn').click() })
 
-document.getElementById('uploadBulkGuestBtn').addEventListener('click', async () => {
+document.getElementById('uploadBulkGuestBtn')?.addEventListener('click', async () => {
     if (!currentInvId) return showToast('Pilih undangan terlebih dahulu', 'info')
     const file = document.getElementById('bulkGuestInput').files[0]
     if (!file) return showToast('Pilih file Excel terlebih dahulu', 'info')
@@ -552,7 +552,7 @@ async function deleteGuest(id, btn) {
     } catch { showToast('Koneksi bermasalah', 'error') }
 }
 
-document.getElementById('exportGuestBtn').addEventListener('click', async () => {
+document.getElementById('exportGuestBtn')?.addEventListener('click', async () => {
     if (!currentInvId) return showToast('Pilih undangan terlebih dahulu', 'info')
     try {
         const res = await fetch(`/api/guests/${currentInvId}/export`, { headers: { Authorization: `Bearer ${token}` } })
@@ -569,7 +569,7 @@ document.getElementById('exportGuestBtn').addEventListener('click', async () => 
 // ─────────────────────────────────────────────
 // RSVP
 // ─────────────────────────────────────────────
-document.getElementById('loadRsvpBtn').addEventListener('click', loadRsvp)
+document.getElementById('loadRsvpBtn')?.addEventListener('click', loadRsvp)
 
 async function loadRsvp() {
     if (!currentInvId) return
