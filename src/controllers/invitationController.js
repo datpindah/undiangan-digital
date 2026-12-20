@@ -155,8 +155,7 @@ const updateCouplePhoto = async (req, res) => {
   const user_id = req.user.id;
   const file = req.file;
 
-  if (!file || (role !== 'groom' && role !== 'bride')) {
-    return res.status(400).json({ message: 'File dan role (groom/bride) wajib diisi' });
+  if (!file || (role !== 'groom' && role !== 'bride')) {    return res.status(400).json({ message: 'File dan role (groom/bride) wajib diisi' });
   }
 
   try {

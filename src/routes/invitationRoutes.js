@@ -9,6 +9,8 @@ router.post('/', authMiddleware, createInvitation);
 router.get('/my', authMiddleware, getMyInvitations);
 router.get('/:slug', getInvitationBySlug);
 router.put('/:id', authMiddleware, updateInvitation);
+router.patch('/:id', authMiddleware, updateInvitation);
+router.post('/:id/photo', authMiddleware, uploadImage.single('file'), updateCouplePhoto);
 router.post('/:id/couple-photo', authMiddleware, uploadImage.single('photo'), updateCouplePhoto);
 router.post('/:id/music', authMiddleware, uploadAudio.single('music'), updateMusic);
 router.delete('/:id', authMiddleware, deleteInvitation);
