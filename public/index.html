@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Undiangan Digital — Undangan Pernikahan Online</title>
+  <title>Takulemi — Undangan Pernikahan Digital</title>
+  <link rel="icon" type="image/png" href="/images/takulemi.png">
 
   <link rel="stylesheet" href="/css/tailwind.css">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -72,13 +73,25 @@
   <!-- ===== NAVBAR ===== -->
   <nav class="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-sm border-b border-gray-100">
     <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-      <a href="/" class="font-script text-2xl text-gray-700">Undiangan</a>
+      <a href="/" class="font-script text-2xl text-gray-700">Takulemi</a>
       <div class="flex items-center gap-4">
         <a href="#templates" class="text-sm text-gray-500 hover:text-gray-800 transition hidden sm:block">Template</a>
         <a href="#fitur" class="text-sm text-gray-500 hover:text-gray-800 transition hidden sm:block">Fitur</a>
-        <a href="/admin" class="bg-gray-900 text-white text-sm px-4 py-2 rounded-full hover:bg-gray-700 transition">
+
+        <!-- Tombol saat belum login -->
+        <a id="navLoginBtn" href="/admin" class="bg-gray-900 text-white text-sm px-4 py-2 rounded-full hover:bg-gray-700 transition">
           Masuk / Daftar
         </a>
+
+        <!-- Tombol saat sudah login (hidden by default) -->
+        <div id="navUserMenu" class="hidden flex items-center gap-2">
+          <a href="/admin" class="text-sm text-gray-600 hover:text-gray-900 transition font-medium">
+            Dashboard
+          </a>
+          <button id="navLogoutBtn" class="text-sm text-gray-400 hover:text-red-500 transition px-3 py-2 rounded-full hover:bg-red-50">
+            Keluar
+          </button>
+        </div>
       </div>
     </div>
   </nav>
@@ -260,7 +273,7 @@
 
   <!-- ===== FOOTER ===== -->
   <footer class="py-8 px-6 text-center border-t border-gray-100">
-    <p class="font-script text-2xl text-gray-400 mb-1">Undiangan</p>
+    <p class="font-script text-2xl text-gray-400 mb-1">Takulemi</p>
     <p class="text-xs text-gray-300 font-sans">Undangan Pernikahan Digital yang Elegan</p>
   </footer>
 
@@ -276,6 +289,27 @@
     }, { threshold: 0.1 });
 
     reveals.forEach(el => observer.observe(el));
+
+    // Navbar: cek status login dari localStorage
+    const token    = localStorage.getItem('token');
+    const userName = localStorage.getItem('userName');
+    const navLoginBtn  = document.getElementById('navLoginBtn');
+    const navUserMenu  = document.getElementById('navUserMenu');
+    const navLogoutBtn = document.getElementById('navLogoutBtn');
+
+    if (token) {
+      navLoginBtn.classList.add('hidden');
+      navUserMenu.classList.remove('hidden');
+      navUserMenu.classList.add('flex');
+    }
+
+    navLogoutBtn.addEventListener('click', () => {
+      localStorage.removeItem('token');
+      localStorage.removeItem('userName');
+      navLoginBtn.classList.remove('hidden');
+      navUserMenu.classList.add('hidden');
+      navUserMenu.classList.remove('flex');
+    });
   </script>
 
 </body>
