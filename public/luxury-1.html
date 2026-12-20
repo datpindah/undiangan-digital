@@ -112,7 +112,7 @@
         
         <!-- 2. Couple Section -->
         <section id="couple" class="relative min-h-screen py-20 px-4 bg-primary text-white overflow-hidden">
-            <div class="absolute inset-0 z-0 opacity-10 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1519741497674-611481863552?q=40&w=800&auto=format&fit=crop')"></div>
+            <div data-couple-overlay class="absolute inset-0 z-0 opacity-10 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1519741497674-611481863552?q=40&w=800&auto=format&fit=crop')"></div>
             <div class="relative z-10 max-w-4xl mx-auto text-center space-y-12">
                 
                 <div class="space-y-2">
@@ -180,7 +180,7 @@
         </section>
 
         <!-- 3. Countdown Section -->
-        <section class="relative py-24 px-4 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=60&w=800&auto=format&fit=crop');">
+        <section id="countdown-bg" class="relative py-24 px-4 bg-cover bg-center" style="background-image: url('https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=60&w=800&auto=format&fit=crop');">
             <div class="absolute inset-0 bg-black/60"></div><div class="relative z-10 text-center text-white max-w-3xl mx-auto">
                 <p class="text-sm tracking-[0.2em] mb-2 uppercase">Hitungan Mundur</p>
                 <h2 class="text-4xl md:text-5xl font-script text-gold mb-8">Hari Bahagia Kami</h2>
@@ -397,30 +397,65 @@
         
         const originalPopulateUI = populateUI;
         populateUI = function(data) {
-            // Call original
             originalPopulateUI(data);
             
-            // Custom Luxury updates
             const els = {
                 groomImgCover: document.getElementById('groom-img-cover'),
                 brideImgCover: document.getElementById('bride-img-cover'),
-                mainNames: document.getElementById('main-names'),
+                mainNames:     document.getElementById('main-names'),
                 weddingDateMain: document.getElementById('wedding-date-main'),
-                mapLinkAkad: document.getElementById('map-link-akad'),
+                mapLinkAkad:   document.getElementById('map-link-akad'),
             };
 
-            if (data.groom_image && els.groomImgCover) {
-                els.groomImgCover.src = data.groom_image;
-                els.groomImgCover.classList.remove('hidden');
-                const p = document.getElementById('groom-img-cover-placeholder');
+            function showImg(imgEl, placeholderId, src) {
+                if (!src) return;
+                imgEl.src = src;
+                imgEl.classList.remove('hidden');
+                const p = document.getElementById(placeholderId);
                 if (p) p.style.display = 'none';
             }
-            if (data.bride_image && els.brideImgCover) {
-                els.brideImgCover.src = data.bride_image;
-                els.brideImgCover.classList.remove('hidden');
-                const p = document.getElementById('bride-img-cover-placeholder');
-                if (p) p.style.display = 'none';
+
+            showImg(els.groomImgCover, 'groom-img-cover-placeholder', data.groom_image);
+            showImg(els.brideImgCover, 'bride-img-cover-placeholder', data.bride_image);
+
+            // Gunakan foto mempelai sebagai background cover & sections
+            const coverSection   = document.getElementById('cover');
+            const coupleSection  = document.getElementById('couple');
+            const countdownBg    = document.getElementById('countdown-bg');
+
+            // Cover background: pakai foto pria atau wanita (mana yang ada)
+            const bgPhoto = data.groom_image || data.bride_image;
+            if (bgPhoto && coverSection) {
+                coverSection.style.backgroundImage = `url('${bgPhoto}')`;
             }
+
+            // Couple section overlay background
+            if (bgPhoto && coupleSection) {
+                const overlay = coupleSection.querySelector('[data-couple-overlay]');
+                if (overlay) overlay.style.backgroundImage = `url('${bgPhoto}')`;
+            }
+
+            // Countdown background
+            if (bgPhoto && countdownBg) {
+                countdownBg.style.backgroundImage = `url('${bgPhoto}')`;
+            }
+
+            if (els.mainNames) els.mainNames.textContent = `${data.groom_name} & ${data.bride_name}`;
+
+            if (els.mapLinkAkad) {
+                els.mapLinkAkad.href = data.maps_url || (data.venue_address
+                    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(data.venue_address)}`
+                    : '#');
+            }
+
+            if (els.weddingDateMain && data.wedding_date) {
+                const d = new Date(data.wedding_date);
+                const day   = String(d.getDate()).padStart(2,'0');
+                const month = String(d.getMonth()+1).padStart(2,'0');
+                const year  = d.getFullYear();
+                els.weddingDateMain.textContent = `${day} . ${month} . ${year}`;
+            }
+        }
             
             if (els.mainNames) els.mainNames.textContent = `${data.groom_name} & ${data.bride_name}`;
             
