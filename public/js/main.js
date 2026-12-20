@@ -15,10 +15,14 @@ function getSlugFromUrl() {
 // Jika halaman demo (tidak ada cover), langsung tampilkan navbar
 function maybeShowNavDirectly() {
     const cover = document.getElementById('cover');
-    const bottomNav = document.getElementById('bottom-nav');
-    if (!cover && bottomNav) {
-        bottomNav.style.opacity = '1';
-        bottomNav.style.pointerEvents = 'auto';
+    if (!cover) showBottomNav();
+}
+
+function showBottomNav() {
+    const nav = document.getElementById('bottom-nav');
+    if (nav) {
+        nav.style.opacity = '1';
+        nav.style.pointerEvents = 'auto';
     }
 }
 
@@ -206,11 +210,7 @@ function openInvitation() {
         main.classList.remove('opacity-0');
 
         // Tampilkan bottom nav (simple & luxury)
-        const bottomNav = document.getElementById('bottom-nav');
-        if (bottomNav) {
-            bottomNav.style.opacity = '1';
-            bottomNav.style.pointerEvents = 'auto';
-        }
+        showBottomNav();
 
         // Play music if exists
         if(audio && audio.src) {
