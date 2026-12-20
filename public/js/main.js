@@ -193,15 +193,19 @@ function openInvitation() {
     // Show main content
     setTimeout(() => {
         main.classList.remove('opacity-0');
+
+        // Tampilkan bottom nav (simple & luxury)
+        const bottomNav = document.getElementById('bottom-nav');
+        if (bottomNav) bottomNav.classList.remove('hidden');
+
         // Play music if exists
         if(audio && audio.src) {
             audio.play().catch(e => console.log('Autoplay prevented', e));
             if(audioControl) {
                 audioControl.classList.remove('hidden');
-                // Check if playing to add animation
                 if(!audio.paused && musicBtn) {
                     musicBtn.classList.add('animate-spin-slow');
-                    musicBtn.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6"></path></svg>`; // Pause icon
+                    musicBtn.innerHTML = `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6"></path></svg>`;
                 }
             }
         }
@@ -211,9 +215,12 @@ function openInvitation() {
 // 5. Copy to Clipboard
 function copyToClipboard(text) {
     navigator.clipboard.writeText(text).then(() => {
-        // Assume toast exists or create simple alert fallback
-        // const toast = document.getElementById('toast');
-        // if(toast) ...
+        const toast = document.getElementById('toast');
+        if (toast) {
+            toast.style.opacity = '1';
+            setTimeout(() => { toast.style.opacity = '0'; }, 2000);
+        }
+    }).catch(() => {
         alert('Nomor rekening disalin!');
     });
 }
