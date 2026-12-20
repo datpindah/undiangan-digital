@@ -9,386 +9,446 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/tailwind.css">
+    <style>
+        .tab-active { border-bottom: 2px solid #4A6FA5; color: #4A6FA5; font-weight: 600; }
+        .tab-inactive { border-bottom: 2px solid transparent; color: #9ca3af; }
+        .section-tab-active { background: white; color: #1f2937; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .section-tab-inactive { background: transparent; color: #6b7280; }
+        #toast { transition: opacity 0.3s ease; }
+    </style>
 </head>
-<body class="bg-gray-100 min-h-screen font-sans">
+<body class="bg-gray-50 min-h-screen font-sans">
 
-    <!-- Login / Register Section -->
-    <section id="loginSection" class="flex items-center justify-center min-h-screen bg-gray-50 px-4">
+    <!-- ═══════════════════════════════════════
+         TOAST
+    ════════════════════════════════════════ -->
+    <div id="toast" class="fixed top-5 right-5 z-[999] px-5 py-3 rounded-xl shadow-lg text-white text-sm font-medium opacity-0 pointer-events-none max-w-xs"></div>
+
+    <!-- ═══════════════════════════════════════
+         MODAL KONFIRMASI HAPUS
+    ════════════════════════════════════════ -->
+    <div id="confirmModal" class="fixed inset-0 z-[998] bg-black/50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm mx-4">
+            <div class="text-center mb-5">
+                <div class="w-14 h-14 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-3">
+                    <svg class="w-7 h-7 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </div>
+                <h3 class="text-lg font-semibold text-gray-800" id="confirmTitle">Hapus Undangan?</h3>
+                <p class="text-sm text-gray-500 mt-1" id="confirmDesc">Tindakan ini tidak bisa dibatalkan.</p>
+            </div>
+            <div class="flex gap-3">
+                <button id="confirmCancel" class="flex-1 py-2.5 border border-gray-200 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-50 transition">Batal</button>
+                <button id="confirmOk" class="flex-1 py-2.5 bg-red-500 text-white rounded-xl text-sm font-medium hover:bg-red-600 transition">Hapus</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════
+         LOGIN
+    ════════════════════════════════════════ -->
+    <section id="loginSection" class="flex items-center justify-center min-h-screen px-4">
         <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
-
-            <!-- Header -->
             <div class="bg-primary px-8 pt-8 pb-6 text-center text-white">
                 <a href="/" class="text-3xl font-script">Takulemi</a>
                 <p class="text-sm text-blue-200 mt-1">Undangan Pernikahan Digital</p>
             </div>
-
-            <!-- Tab switcher -->
             <div class="flex border-b border-gray-100">
-                <button id="tabLoginBtn"
-                    class="flex-1 py-3 text-sm font-semibold text-primary border-b-2 border-primary transition"
-                    onclick="showTab('login')">
-                    Masuk
-                </button>
-                <button id="tabRegisterBtn"
-                    class="flex-1 py-3 text-sm font-semibold text-gray-400 border-b-2 border-transparent transition"
-                    onclick="showTab('register')">
-                    Daftar
-                </button>
+                <button id="tabLoginBtn" class="flex-1 py-3 text-sm tab-active" onclick="showTab('login')">Masuk</button>
+                <button id="tabRegisterBtn" class="flex-1 py-3 text-sm tab-inactive" onclick="showTab('register')">Daftar</button>
             </div>
-
             <div class="p-8">
-
-                <!-- Alert box -->
                 <div id="authAlert" class="hidden mb-4 p-3 rounded-lg text-sm text-center"></div>
 
-                <!-- LOGIN FORM -->
+                <!-- Login -->
                 <div id="loginForm">
                     <div class="space-y-4">
                         <div>
                             <label class="block text-xs font-medium text-gray-500 mb-1 uppercase tracking-wide">Email</label>
-                            <input type="email" id="emailInput" placeholder="email@kamu.com"
-                                class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none text-sm">
+                            <input type="email" id="emailInput" placeholder="email@kamu.com" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none text-sm">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-gray-500 mb-1 uppercase tracking-wide">Password</label>
-                            <input type="password" id="passwordInput" placeholder="••••••••"
-                                class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none text-sm">
+                            <input type="password" id="passwordInput" placeholder="••••••••" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none text-sm">
                         </div>
-                        <button id="loginBtn"
-                            class="w-full py-2.5 bg-primary text-white rounded-lg hover:bg-accent transition text-sm font-semibold">
-                            Masuk
-                        </button>
-
+                        <button id="loginBtn" class="w-full py-2.5 bg-primary text-white rounded-lg hover:bg-accent transition text-sm font-semibold">Masuk</button>
                         <div class="relative flex items-center gap-3 my-1">
-                            <div class="flex-1 h-px bg-gray-100"></div>
-                            <span class="text-xs text-gray-300">atau</span>
-                            <div class="flex-1 h-px bg-gray-100"></div>
+                            <div class="flex-1 h-px bg-gray-100"></div><span class="text-xs text-gray-300">atau</span><div class="flex-1 h-px bg-gray-100"></div>
                         </div>
-
-                        <a href="/api/auth/google"
-                           class="w-full flex items-center justify-center gap-3 py-2.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition text-sm font-medium text-gray-600">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24">
-                                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
-                                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
-                            </svg>
+                        <a href="/api/auth/google" class="w-full flex items-center justify-center gap-3 py-2.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition text-sm font-medium text-gray-600">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84z"/></svg>
                             Masuk dengan Google
                         </a>
                     </div>
-                    <p class="text-center text-xs text-gray-400 mt-4">
-                        Belum punya akun?
-                        <button onclick="showTab('register')" class="text-primary font-semibold hover:underline">Daftar gratis</button>
-                    </p>
+                    <p class="text-center text-xs text-gray-400 mt-4">Belum punya akun? <button onclick="showTab('register')" class="text-primary font-semibold hover:underline">Daftar gratis</button></p>
                 </div>
 
-                <!-- REGISTER FORM -->
+                <!-- Register -->
                 <div id="registerForm" class="hidden">
                     <div class="space-y-4">
                         <div>
                             <label class="block text-xs font-medium text-gray-500 mb-1 uppercase tracking-wide">Nama Lengkap</label>
-                            <input type="text" id="regNameInput" placeholder="Nama kamu"
-                                class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none text-sm">
+                            <input type="text" id="regNameInput" placeholder="Nama kamu" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none text-sm">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-gray-500 mb-1 uppercase tracking-wide">Email</label>
-                            <input type="email" id="regEmailInput" placeholder="email@kamu.com"
-                                class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none text-sm">
+                            <input type="email" id="regEmailInput" placeholder="email@kamu.com" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none text-sm">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-gray-500 mb-1 uppercase tracking-wide">Password</label>
-                            <input type="password" id="regPasswordInput" placeholder="Min. 6 karakter"
-                                class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none text-sm">
+                            <input type="password" id="regPasswordInput" placeholder="Min. 6 karakter" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none text-sm">
                         </div>
                         <div>
                             <label class="block text-xs font-medium text-gray-500 mb-1 uppercase tracking-wide">Konfirmasi Password</label>
-                            <input type="password" id="regPasswordConfirm" placeholder="Ulangi password"
-                                class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none text-sm">
+                            <input type="password" id="regPasswordConfirm" placeholder="Ulangi password" class="w-full px-4 py-2.5 border border-gray-200 rounded-lg focus:ring-2 focus:ring-primary outline-none text-sm">
                         </div>
-                        <button id="registerBtn"
-                            class="w-full py-2.5 bg-primary text-white rounded-lg hover:bg-accent transition text-sm font-semibold">
-                            Buat Akun
-                        </button>
-
+                        <button id="registerBtn" class="w-full py-2.5 bg-primary text-white rounded-lg hover:bg-accent transition text-sm font-semibold">Buat Akun</button>
                         <div class="relative flex items-center gap-3 my-1">
-                            <div class="flex-1 h-px bg-gray-100"></div>
-                            <span class="text-xs text-gray-300">atau</span>
-                            <div class="flex-1 h-px bg-gray-100"></div>
+                            <div class="flex-1 h-px bg-gray-100"></div><span class="text-xs text-gray-300">atau</span><div class="flex-1 h-px bg-gray-100"></div>
                         </div>
-
-                        <a href="/api/auth/google"
-                           class="w-full flex items-center justify-center gap-3 py-2.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition text-sm font-medium text-gray-600">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24">
-                                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
-                                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84z"/>
-                            </svg>
+                        <a href="/api/auth/google" class="w-full flex items-center justify-center gap-3 py-2.5 border border-gray-200 rounded-lg hover:bg-gray-50 transition text-sm font-medium text-gray-600">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84z"/></svg>
                             Daftar dengan Google
                         </a>
                     </div>
-                    <p class="text-center text-xs text-gray-400 mt-4">
-                        Sudah punya akun?
-                        <button onclick="showTab('login')" class="text-primary font-semibold hover:underline">Masuk</button>
-                    </p>
+                    <p class="text-center text-xs text-gray-400 mt-4">Sudah punya akun? <button onclick="showTab('login')" class="text-primary font-semibold hover:underline">Masuk</button></p>
                 </div>
-
             </div>
         </div>
     </section>
 
-    <!-- Dashboard Section -->
+    <!-- ═══════════════════════════════════════
+         DASHBOARD
+    ════════════════════════════════════════ -->
     <section id="dashboard" class="hidden min-h-screen flex flex-col">
-        <nav class="bg-white shadow-md p-4 flex justify-between items-center">
+
+        <!-- Topbar -->
+        <nav class="bg-white border-b border-gray-100 px-6 py-4 flex items-center justify-between sticky top-0 z-40">
             <div class="flex items-center gap-3">
                 <a href="/" class="text-xl font-script text-primary">Takulemi</a>
-                <span class="text-gray-300">|</span>
+                <span class="text-gray-200">|</span>
                 <span id="userNameDisplay" class="text-sm text-gray-500"></span>
             </div>
-            <button id="logoutBtn" class="px-4 py-2 text-sm text-red-500 hover:bg-red-50 rounded-lg transition">Keluar</button>
+            <div class="flex items-center gap-3">
+                <a href="/" class="text-sm text-gray-500 hover:text-gray-800 transition">← Beranda</a>
+                <button id="logoutBtn" class="text-sm text-red-400 hover:text-red-600 hover:bg-red-50 px-3 py-1.5 rounded-lg transition">Keluar</button>
+            </div>
         </nav>
 
-        <div class="flex-1 container mx-auto p-6 grid grid-cols-1 lg:grid-cols-4 gap-6">
-            <!-- Sidebar / Invitation List -->
-            <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-sm h-fit">
-                <div class="flex justify-between items-center mb-4">
-                    <h2 class="font-bold text-gray-700">Undangan Saya</h2>
-                    <button id="refreshInvitations" class="text-primary hover:text-accent">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+        <div class="flex flex-1 overflow-hidden">
+
+            <!-- Sidebar -->
+            <aside class="w-72 bg-white border-r border-gray-100 flex flex-col hidden lg:flex">
+                <div class="p-5 border-b border-gray-100 flex items-center justify-between">
+                    <h2 class="font-semibold text-gray-700 text-sm">Undangan Saya</h2>
+                    <button id="refreshInvitations" class="text-gray-400 hover:text-primary transition" title="Refresh">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                     </button>
                 </div>
-                <ul id="invitationList" class="space-y-3 text-sm">
-                    <!-- List items injected by JS -->
-                </ul>
-            </div>
+                <ul id="invitationList" class="flex-1 overflow-y-auto p-4 space-y-2 text-sm"></ul>
+                <div class="p-4 border-t border-gray-100">
+                    <button id="showCreateBtn" class="w-full py-2.5 bg-primary text-white rounded-xl text-sm font-medium hover:bg-accent transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        Buat Undangan Baru
+                    </button>
+                </div>
+            </aside>
 
-            <!-- Main Content Area -->
-            <div class="lg:col-span-3 space-y-6">
-                
-                <!-- 1. Create Invitation -->
-                <div class="bg-white p-6 rounded-xl shadow-sm">
-                    <h2 class="font-bold text-lg text-gray-800 mb-4 border-b pb-2">Buat Undangan Baru</h2>
-                    <form id="createInvitationForm" class="space-y-4">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label class="text-xs text-gray-500">Nama Pria</label>
-                                <input type="text" name="groom_name" class="w-full px-4 py-2 border rounded" required>
-                            </div>
-                            <div>
-                                <label class="text-xs text-gray-500">Nama Wanita</label>
-                                <input type="text" name="bride_name" class="w-full px-4 py-2 border rounded" required>
-                            </div>
-                            <div>
-                                <label class="text-xs text-gray-500">Tanggal</label>
-                                <input type="date" name="wedding_date" class="w-full px-4 py-2 border rounded" required>
-                            </div>
-                            <div>
-                                <label class="text-xs text-gray-500">Slug (Link URL)</label>
-                                <input type="text" name="slug" class="w-full px-4 py-2 border rounded" placeholder="misal: romeo-juliet">
-                            </div>
-                            
-                            <!-- Template Selection for Create -->
-                            <div class="md:col-span-2">
-                                <label class="text-xs text-gray-500">Pilih Template</label>
-                                <select name="template" class="w-full px-4 py-2 border rounded">
-                                    <option value="simple-1">Simple 1 (Default)</option>
-                                    <option value="luxury-1">Luxury 1 (Premium)</option>
-                                    <option value="elegant-1">Elegant 1 (Coming Soon)</option>
-                                </select>
-                            </div>
+            <!-- Main -->
+            <main class="flex-1 overflow-y-auto p-6 space-y-6">
 
-                        </div>
-                        <button type="submit" class="w-full py-2 bg-primary text-white rounded hover:bg-accent transition">Buat Undangan</button>
-                    </form>
+                <!-- Mobile: tombol buat + list undangan -->
+                <div class="lg:hidden space-y-3">
+                    <button id="showCreateBtnMobile" class="w-full py-2.5 bg-primary text-white rounded-xl text-sm font-medium hover:bg-accent transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                        Buat Undangan Baru
+                    </button>
+                    <div class="bg-white rounded-xl border border-gray-100 p-4">
+                        <h2 class="font-semibold text-gray-700 text-sm mb-3">Undangan Saya</h2>
+                        <ul id="invitationListMobile" class="space-y-2 text-sm"></ul>
+                    </div>
                 </div>
 
-                <!-- 2. Edit Invitation -->
-                <div class="bg-white p-6 rounded-xl shadow-sm">
-                    <h2 class="font-bold text-lg text-gray-800 mb-4 border-b pb-2">Edit Konten Undangan</h2>
-                    <select id="editInvitationSelect" class="w-full px-4 py-2 border rounded mb-4">
-                        <option value="">Pilih undangan...</option>
-                    </select>
-                    <form id="editInvitationForm" class="space-y-4">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div class="md:col-span-2">
-                                <label class="text-xs text-gray-500">Template</label>
-                                <select name="template" class="w-full px-4 py-2 border rounded">
-                                    <option value="simple-1">Simple 1 (Default)</option>
-                                    <option value="luxury-1">Luxury 1 (Premium)</option>
-                                    <option value="elegant-1">Elegant 1 (Coming Soon)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="text-xs text-gray-500">Nama Pria</label>
-                                <input type="text" name="groom_name" class="w-full px-4 py-2 border rounded">
-                            </div>
-                            <div>
-                                <label class="text-xs text-gray-500">Nama Wanita</label>
-                                <input type="text" name="bride_name" class="w-full px-4 py-2 border rounded">
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="text-xs text-gray-500">Orang Tua Mempelai Pria</label>
-                                <input type="text" name="groom_parents_text" class="w-full px-4 py-2 border rounded" placeholder="Putra dari Bpk. ... & Ibu ...">
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="text-xs text-gray-500">Orang Tua Mempelai Wanita</label>
-                                <input type="text" name="bride_parents_text" class="w-full px-4 py-2 border rounded" placeholder="Putri dari Bpk. ... & Ibu ...">
-                            </div>
-                            <div>
-                                <label class="text-xs text-gray-500">Tanggal</label>
-                                <input type="date" name="wedding_date" class="w-full px-4 py-2 border rounded">
-                            </div>
-                            <div>
-                                <label class="text-xs text-gray-500">Warna Utama (Hex)</label>
-                                <input type="color" name="primary_color" class="w-full h-10 border rounded cursor-pointer">
-                            </div>
-                            <div>
-                                <label class="text-xs text-gray-500">Waktu Akad</label>
-                                <input type="text" name="akad_time" class="w-full px-4 py-2 border rounded" placeholder="08:00 WIB">
-                            </div>
-                            <div>
-                                <label class="text-xs text-gray-500">Waktu Resepsi</label>
-                                <input type="text" name="resepsi_time" class="w-full px-4 py-2 border rounded" placeholder="11:00 - 13:00 WIB">
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="text-xs text-gray-500">Nama Venue</label>
-                                <input type="text" name="venue_name" class="w-full px-4 py-2 border rounded" placeholder="Masjid Agung">
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="text-xs text-gray-500">Alamat Venue</label>
-                                <input type="text" name="venue_address" class="w-full px-4 py-2 border rounded" placeholder="Jl. Raya No. 123">
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="text-xs text-gray-500">Link Google Maps</label>
-                                <input type="text" name="maps_url" class="w-full px-4 py-2 border rounded" placeholder="https://maps.google.com/...">
-                            </div>
-                            
-                            <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4 border-t pt-4 mt-2">
-                                <div>
-                                    <label class="text-xs text-gray-500">Bank</label>
-                                    <input type="text" name="gift_bank" class="w-full px-4 py-2 border rounded" placeholder="BCA">
-                                </div>
-                                <div>
-                                    <label class="text-xs text-gray-500">No. Rekening</label>
-                                    <input type="text" name="gift_account_number" class="w-full px-4 py-2 border rounded" placeholder="123 456 7890">
-                                </div>
-                                <div>
-                                    <label class="text-xs text-gray-500">Nama Pemilik Rekening</label>
-                                    <input type="text" name="gift_account_name" class="w-full px-4 py-2 border rounded" placeholder="a.n Nama Mempelai">
-                                </div>
-                            </div>
-
-                            <!-- Couple Photos Upload (New) -->
-                             <div class="md:col-span-2 grid grid-cols-2 gap-4 border-t pt-4 mt-2">
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">Foto Pria</label>
-                                    <div id="currentGroomPhoto" class="mb-2 text-xs text-gray-500 hidden">Current: <a href="#" target="_blank" class="text-primary underline">View</a></div>
-                                    <input type="file" id="groomPhotoInput" accept="image/*" class="text-sm">
-                                    <button type="button" id="uploadGroomPhotoBtn" class="mt-2 text-xs bg-gray-200 px-2 py-1 rounded">Upload Foto Pria</button>
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">Foto Wanita</label>
-                                    <div id="currentBridePhoto" class="mb-2 text-xs text-gray-500 hidden">Current: <a href="#" target="_blank" class="text-primary underline">View</a></div>
-                                    <input type="file" id="bridePhotoInput" accept="image/*" class="text-sm">
-                                    <button type="button" id="uploadBridePhotoBtn" class="mt-2 text-xs bg-gray-200 px-2 py-1 rounded">Upload Foto Wanita</button>
-                                </div>
-                            </div>
-
-                            <!-- Music Upload (New) -->
-                            <div class="md:col-span-2 grid grid-cols-1 gap-4 border-t pt-4 mt-2">
-                                <div>
-                                    <label class="block text-sm font-medium text-gray-700 mb-1">Musik Latar</label>
-                                    <div id="currentMusic" class="mb-2 text-xs text-gray-500 hidden">Current: <a href="#" target="_blank" class="text-primary underline">Play</a></div>
-                                    <input type="file" id="musicInput" accept="audio/*" class="text-sm">
-                                    <button type="button" id="uploadMusicBtn" class="mt-2 text-xs bg-gray-200 px-2 py-1 rounded">Upload Musik</button>
-                                    <p class="text-xs text-gray-400 mt-1">Format: MP3, WAV</p>
-                                </div>
-                            </div>
-
-                        </div>
-                        <button type="submit" class="w-full py-2 bg-accent text-white rounded hover:bg-primary transition">Simpan Perubahan</button>
-                    </form>
-                </div>
-
-                <!-- 3. Manage Guests -->
-                <div class="bg-white p-6 rounded-xl shadow-sm">
-                    <h2 class="font-bold text-lg text-gray-800 mb-4 border-b pb-2">Daftar Tamu</h2>
-                    <select id="guestInvitationSelect" class="w-full px-4 py-2 border rounded mb-4">
-                        <option value="">Pilih undangan...</option>
-                    </select>
-                    
-                    <div class="flex gap-2 mb-4">
-                        <input type="text" id="guestNameInput" placeholder="Nama Tamu" class="flex-1 px-4 py-2 border rounded">
-                        <button id="addGuestBtn" class="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700">Tambah</button>
-                    </div>
-
-                    <!-- Bulk Upload (New) -->
-                    <div class="mb-4 p-4 bg-gray-50 rounded-lg border border-dashed border-gray-300">
-                        <h3 class="text-sm font-bold text-gray-700 mb-2">Upload Massal (Excel)</h3>
-                        <div class="flex items-center gap-2">
-                            <input type="file" id="bulkGuestInput" accept=".xlsx, .xls" class="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
-                            <button id="uploadBulkGuestBtn" class="px-4 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">Upload Excel</button>
-                        </div>
-                        <p class="text-xs text-gray-400 mt-1">Format: Kolom A = Nama Tamu</p>
-                    </div>
-
-                    <div class="flex justify-end mb-2">
-                        <button id="exportGuestBtn" class="px-3 py-1 bg-gray-600 text-white text-xs rounded hover:bg-gray-700 flex items-center gap-1">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                            </svg>
-                            Download Excel
+                <!-- Panel: Buat Undangan (tersembunyi by default) -->
+                <div id="createPanel" class="hidden bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-5">
+                        <h2 class="font-semibold text-gray-800">Buat Undangan Baru</h2>
+                        <button id="closeCreateBtn" class="text-gray-400 hover:text-gray-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                         </button>
                     </div>
-
-                    <ul id="guestList" class="space-y-2 max-h-60 overflow-y-auto border rounded p-2">
-                        <!-- Guest list injected by JS -->
-                    </ul>
+                    <form id="createInvitationForm" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-gray-500 mb-1">Nama Pria *</label>
+                                <input type="text" name="groom_name" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none" placeholder="Ahmad" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-500 mb-1">Nama Wanita *</label>
+                                <input type="text" name="bride_name" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none" placeholder="Siti" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-500 mb-1">Tanggal Pernikahan *</label>
+                                <input type="date" name="wedding_date" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-500 mb-1">Slug URL</label>
+                                <input type="text" name="slug" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none" placeholder="ahmad-siti">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs text-gray-500 mb-1">Template</label>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <label class="relative cursor-pointer">
+                                        <input type="radio" name="template" value="simple-1" class="peer sr-only" checked>
+                                        <div class="border-2 border-gray-200 peer-checked:border-primary rounded-xl p-3 flex items-center gap-3 hover:border-gray-300 transition">
+                                            <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center text-blue-500 text-xs font-bold">S</div>
+                                            <div><p class="text-sm font-medium text-gray-700">Simple</p><p class="text-xs text-gray-400">Bersih & Elegan</p></div>
+                                        </div>
+                                    </label>
+                                    <label class="relative cursor-pointer">
+                                        <input type="radio" name="template" value="luxury-1" class="peer sr-only">
+                                        <div class="border-2 border-gray-200 peer-checked:border-primary rounded-xl p-3 flex items-center gap-3 hover:border-gray-300 transition">
+                                            <div class="w-8 h-8 rounded-lg bg-emerald-900 flex items-center justify-center text-yellow-400 text-xs font-bold">L</div>
+                                            <div><p class="text-sm font-medium text-gray-700">Luxury</p><p class="text-xs text-gray-400">Emerald & Gold</p></div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" id="createSubmitBtn" class="w-full py-3 bg-primary text-white rounded-xl font-medium hover:bg-accent transition text-sm flex items-center justify-center gap-2">
+                            Buat Undangan
+                        </button>
+                    </form>
                 </div>
 
-                <!-- 4. Gallery & RSVP -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <!-- Gallery -->
-                    <div class="bg-white p-6 rounded-xl shadow-sm">
-                        <h2 class="font-bold text-lg text-gray-800 mb-4 border-b pb-2">Galeri Foto</h2>
-                        <select id="galleryInvitationSelect" class="w-full px-4 py-2 border rounded mb-4">
-                            <option value="">Pilih undangan...</option>
-                        </select>
-                        <form id="uploadForm" class="flex gap-2 mb-4">
-                            <input type="file" id="imageInput" accept="image/*" class="w-full text-sm">
-                            <button type="submit" class="px-4 py-2 bg-primary text-white text-sm rounded">Upload</button>
-                        </form>
-                        <ul id="galleryList" class="space-y-2 text-xs"></ul>
+                <!-- Panel: Edit Undangan -->
+                <div id="editPanel" class="bg-white rounded-2xl border border-gray-100 shadow-sm">
+                    <!-- Header dengan tab -->
+                    <div class="p-6 border-b border-gray-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="font-semibold text-gray-800">Edit Undangan</h2>
+                            <select id="editInvitationSelect" class="text-sm border border-gray-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-primary outline-none max-w-xs">
+                                <option value="">Pilih undangan...</option>
+                            </select>
+                        </div>
+                        <!-- Section tabs -->
+                        <div id="editTabs" class="flex gap-1 bg-gray-100 p-1 rounded-xl">
+                            <button onclick="showEditTab('info')"    class="edit-tab flex-1 py-2 text-xs font-medium rounded-lg transition section-tab-active"  data-tab="info">📝 Info</button>
+                            <button onclick="showEditTab('media')"   class="edit-tab flex-1 py-2 text-xs font-medium rounded-lg transition section-tab-inactive" data-tab="media">🖼️ Media</button>
+                            <button onclick="showEditTab('guests')"  class="edit-tab flex-1 py-2 text-xs font-medium rounded-lg transition section-tab-inactive" data-tab="guests">👥 Tamu</button>
+                            <button onclick="showEditTab('gallery')" class="edit-tab flex-1 py-2 text-xs font-medium rounded-lg transition section-tab-inactive" data-tab="gallery">📷 Galeri</button>
+                            <button onclick="showEditTab('rsvp')"    class="edit-tab flex-1 py-2 text-xs font-medium rounded-lg transition section-tab-inactive" data-tab="rsvp">✅ RSVP</button>
+                        </div>
                     </div>
 
-                    <!-- RSVP -->
-                    <div class="bg-white p-6 rounded-xl shadow-sm">
-                        <h2 class="font-bold text-lg text-gray-800 mb-4 border-b pb-2">Data RSVP</h2>
-                        <select id="rsvpInvitationSelect" class="w-full px-4 py-2 border rounded mb-4">
-                            <option value="">Pilih undangan...</option>
-                        </select>
-                        <button id="loadRsvpBtn" class="w-full py-2 bg-gray-200 text-gray-700 text-sm rounded mb-4 hover:bg-gray-300">Muat Data RSVP</button>
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-sm text-left">
-                                <thead class="text-xs text-gray-500 uppercase bg-gray-50">
-                                    <tr>
-                                        <th class="px-2 py-1">Nama</th>
-                                        <th class="px-2 py-1">Hadir</th>
-                                        <th class="px-2 py-1">Jml</th>
-                                        <th class="px-2 py-1">Pesan</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="rsvpTableBody"></tbody>
-                            </table>
+                    <!-- TAB: Info -->
+                    <div id="tab-info" class="p-6">
+                        <form id="editInvitationForm" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs text-gray-500 mb-1">Nama Pria</label>
+                                    <input type="text" name="groom_name" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-500 mb-1">Nama Wanita</label>
+                                    <input type="text" name="bride_name" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs text-gray-500 mb-1">Orang Tua Pria</label>
+                                    <input type="text" name="groom_parents_text" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none" placeholder="Putra dari Bpk. ... & Ibu ...">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs text-gray-500 mb-1">Orang Tua Wanita</label>
+                                    <input type="text" name="bride_parents_text" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none" placeholder="Putri dari Bpk. ... & Ibu ...">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-500 mb-1">Tanggal</label>
+                                    <input type="date" name="wedding_date" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-500 mb-1">Template</label>
+                                    <select name="template" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none">
+                                        <option value="simple-1">Simple</option>
+                                        <option value="luxury-1">Luxury</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-500 mb-1">Waktu Akad</label>
+                                    <input type="text" name="akad_time" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none" placeholder="08:00 WIB">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-500 mb-1">Waktu Resepsi</label>
+                                    <input type="text" name="resepsi_time" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none" placeholder="11:00 - 13:00 WIB">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs text-gray-500 mb-1">Nama Venue</label>
+                                    <input type="text" name="venue_name" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs text-gray-500 mb-1">Alamat Venue</label>
+                                    <input type="text" name="venue_address" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs text-gray-500 mb-1">Link Google Maps</label>
+                                    <input type="text" name="maps_url" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none" placeholder="https://maps.google.com/...">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-500 mb-1">Bank</label>
+                                    <input type="text" name="gift_bank" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none" placeholder="BCA">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-500 mb-1">No. Rekening</label>
+                                    <input type="text" name="gift_account_number" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs text-gray-500 mb-1">Nama Pemilik Rekening</label>
+                                    <input type="text" name="gift_account_name" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none">
+                                </div>
+                            </div>
+                            <button type="submit" id="editSubmitBtn" class="w-full py-3 bg-primary text-white rounded-xl font-medium hover:bg-accent transition text-sm flex items-center justify-center gap-2">
+                                Simpan Perubahan
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- TAB: Media -->
+                    <div id="tab-media" class="p-6 hidden">
+                        <div class="space-y-6">
+                            <!-- Foto Pasangan -->
+                            <div>
+                                <h3 class="text-sm font-semibold text-gray-700 mb-3">Foto Mempelai</h3>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="border border-gray-200 rounded-xl p-4">
+                                        <p class="text-xs text-gray-500 mb-2 font-medium">Foto Pria</p>
+                                        <img id="previewGroom" src="" alt="" class="w-full h-32 object-cover rounded-lg bg-gray-100 mb-3 hidden">
+                                        <label class="block w-full cursor-pointer">
+                                            <div id="groomUploadArea" class="border-2 border-dashed border-gray-200 rounded-lg p-4 text-center hover:border-primary transition">
+                                                <svg class="w-6 h-6 text-gray-400 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                                <p class="text-xs text-gray-400">Klik untuk pilih foto</p>
+                                            </div>
+                                            <input type="file" id="groomPhotoInput" accept="image/*" class="hidden">
+                                        </label>
+                                        <button id="uploadGroomPhotoBtn" class="mt-3 w-full py-2 bg-primary text-white rounded-lg text-xs font-medium hover:bg-accent transition flex items-center justify-center gap-2">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                            Upload Foto Pria
+                                        </button>
+                                    </div>
+                                    <div class="border border-gray-200 rounded-xl p-4">
+                                        <p class="text-xs text-gray-500 mb-2 font-medium">Foto Wanita</p>
+                                        <img id="previewBride" src="" alt="" class="w-full h-32 object-cover rounded-lg bg-gray-100 mb-3 hidden">
+                                        <label class="block w-full cursor-pointer">
+                                            <div id="brideUploadArea" class="border-2 border-dashed border-gray-200 rounded-lg p-4 text-center hover:border-primary transition">
+                                                <svg class="w-6 h-6 text-gray-400 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                                <p class="text-xs text-gray-400">Klik untuk pilih foto</p>
+                                            </div>
+                                            <input type="file" id="bridePhotoInput" accept="image/*" class="hidden">
+                                        </label>
+                                        <button id="uploadBridePhotoBtn" class="mt-3 w-full py-2 bg-primary text-white rounded-lg text-xs font-medium hover:bg-accent transition flex items-center justify-center gap-2">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                            Upload Foto Wanita
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Musik -->
+                            <div class="border border-gray-200 rounded-xl p-4">
+                                <h3 class="text-sm font-semibold text-gray-700 mb-3">Musik Latar</h3>
+                                <div id="currentMusicInfo" class="hidden mb-3 p-3 bg-gray-50 rounded-lg flex items-center gap-2 text-xs text-gray-600">
+                                    <svg class="w-4 h-4 text-primary flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+                                    <span id="currentMusicName">Musik aktif</span>
+                                </div>
+                                <label class="block w-full cursor-pointer mb-3">
+                                    <div class="border-2 border-dashed border-gray-200 rounded-lg p-4 text-center hover:border-primary transition">
+                                        <svg class="w-6 h-6 text-gray-400 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+                                        <p class="text-xs text-gray-400">Klik untuk pilih file MP3/WAV</p>
+                                    </div>
+                                    <input type="file" id="musicInput" accept="audio/*" class="hidden">
+                                </label>
+                                <button id="uploadMusicBtn" class="w-full py-2 bg-primary text-white rounded-lg text-xs font-medium hover:bg-accent transition flex items-center justify-center gap-2">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                                    Upload Musik
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: Tamu -->
+                    <div id="tab-guests" class="p-6 hidden">
+                        <div class="space-y-4">
+                            <div class="flex gap-2">
+                                <input type="text" id="guestNameInput" placeholder="Nama tamu" class="flex-1 px-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary outline-none">
+                                <button id="addGuestBtn" class="px-5 py-2.5 bg-green-600 text-white rounded-xl text-sm font-medium hover:bg-green-700 transition">Tambah</button>
+                            </div>
+
+                            <div class="border border-dashed border-gray-200 rounded-xl p-4">
+                                <p class="text-xs font-medium text-gray-600 mb-2">Upload Massal (Excel)</p>
+                                <div class="flex items-center gap-2">
+                                    <label class="flex-1 cursor-pointer">
+                                        <div class="border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-500 hover:border-primary transition truncate">
+                                            <span id="bulkFileName">Pilih file .xlsx</span>
+                                        </div>
+                                        <input type="file" id="bulkGuestInput" accept=".xlsx,.xls" class="hidden">
+                                    </label>
+                                    <button id="uploadBulkGuestBtn" class="px-4 py-2 bg-blue-600 text-white text-xs rounded-lg hover:bg-blue-700 transition font-medium flex-shrink-0">Upload</button>
+                                </div>
+                                <p class="text-xs text-gray-400 mt-1">Kolom A = Nama Tamu</p>
+                            </div>
+
+                            <div class="flex justify-end">
+                                <button id="exportGuestBtn" class="flex items-center gap-1.5 px-4 py-2 bg-gray-100 text-gray-600 text-xs rounded-lg hover:bg-gray-200 transition font-medium">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                    Download Excel
+                                </button>
+                            </div>
+
+                            <ul id="guestList" class="space-y-2 max-h-72 overflow-y-auto text-sm border border-gray-100 rounded-xl p-3"></ul>
+                        </div>
+                    </div>
+
+                    <!-- TAB: Galeri -->
+                    <div id="tab-gallery" class="p-6 hidden">
+                        <div class="space-y-4">
+                            <form id="uploadForm">
+                                <label class="block cursor-pointer mb-3">
+                                    <div class="border-2 border-dashed border-gray-200 rounded-xl p-5 text-center hover:border-primary transition">
+                                        <svg class="w-8 h-8 text-gray-300 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                        <p class="text-sm text-gray-400">Klik untuk pilih foto galeri</p>
+                                    </div>
+                                    <input type="file" id="imageInput" accept="image/*" class="hidden">
+                                </label>
+                                <button type="submit" id="uploadGalleryBtn" class="w-full py-2.5 bg-primary text-white rounded-xl text-sm font-medium hover:bg-accent transition flex items-center justify-center gap-2">Upload Foto</button>
+                            </form>
+                            <div id="galleryGrid" class="grid grid-cols-3 gap-3"></div>
+                        </div>
+                    </div>
+
+                    <!-- TAB: RSVP -->
+                    <div id="tab-rsvp" class="p-6 hidden">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <p class="text-sm text-gray-500" id="rsvpCount">— tamu</p>
+                                <button id="loadRsvpBtn" class="px-4 py-2 bg-gray-100 text-gray-600 text-xs rounded-lg hover:bg-gray-200 transition font-medium">Muat Ulang</button>
+                            </div>
+                            <div class="overflow-x-auto rounded-xl border border-gray-100">
+                                <table class="w-full text-sm">
+                                    <thead class="bg-gray-50 text-xs text-gray-500 uppercase">
+                                        <tr>
+                                            <th class="px-4 py-3 text-left">Nama</th>
+                                            <th class="px-4 py-3 text-left">Status</th>
+                                            <th class="px-4 py-3 text-left">Jml</th>
+                                            <th class="px-4 py-3 text-left">Pesan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="rsvpTableBody" class="divide-y divide-gray-50"></tbody>
+                                </table>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-            </div>
+            </main>
         </div>
     </section>
 
-    <script src="/js/form-persist.js"></script>
     <script src="/js/admin.js"></script>
 </body>
 </html>
